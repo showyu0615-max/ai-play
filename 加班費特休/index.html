@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>台灣加班費與特休試算｜依勞動基準法規定</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d625b;
+      --primary-soft: #ecfdf5;
+      --primary-border: #99f6e4;
+      --accent: #0369a1;
+      --accent-soft: #f0f9ff;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      padding: 12px 4px 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .notice-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    input[type="number"],
+    input[type="date"] {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      font-size: 18px; /* >=16px 避免 iOS 自動放大 */
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="number"]:focus,
+    input[type="date"]:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 52px 1fr 52px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-btn {
+      min-height: 52px;
+      min-width: 52px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background-color 0.12s, transform 0.08s;
+    }
+
+    .step-btn:active {
+      background: #e2e8f0;
+      transform: scale(0.97);
+    }
+
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.12s;
+    }
+
+    .chip-btn:active,
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      min-height: 54px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.15s, transform 0.08s;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-hover);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      min-height: 54px;
+      padding: 12px 18px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary:active {
+      background: #f1f5f9;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .stat-box.leave {
+      border-color: #bae6fd;
+      background: var(--accent-soft);
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-box.leave .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calc-step {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fafbfc;
+    }
+
+    .calc-step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-num.blue {
+      background: var(--accent);
+    }
+
+    .calc-line {
+      font-size: 0.94rem;
+      color: #334155;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .calc-line strong {
+      color: #0f172a;
+    }
+
+    .alert-inline {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .leave-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .leave-table th,
+    .leave-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .leave-table th {
+      color: var(--muted);
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    .leave-table tr.active-row {
+      background: #e0f2fe;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .legal-footer {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .legal-footer h2 {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      color: #0f172a;
+    }
+
+    .legal-footer ul {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+    }
+
+    .legal-footer li {
+      margin-bottom: 8px;
+    }
+
+    .legal-footer a {
+      color: var(--primary);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .disclaimer-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>台灣加班費與特休試算</h1>
+      <p class="subtitle">依現行《勞動基準法》與勞動部計算標準編製，自動列出每一步計算過程</p>
+    </header>
+
+    <div class="notice-banner" role="note">
+      <span>⚠️</span>
+      <span>本工具試算結果只供參考，實際加班費、特別休假日數與相關權益，請以勞動部官方說明與最新法令規定為準。</span>
+    </div>
+
+    <!-- 輸入表單 -->
+    <section class="card" aria-label="試算輸入條件">
+      <h2 class="card-title">1. 輸入基本資料</h2>
+
+      <div class="field">
+        <label for="monthlySalary">約定月薪（新台幣／元）</label>
+        <div class="input-wrap">
+          <input
+            id="monthlySalary"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="100"
+            value="36000"
+            placeholder="例如：36000"
+          />
+        </div>
+        <div class="quick-row" aria-label="快速設定月薪">
+          <button type="button" class="chip-btn" onclick="setSalary(29500)">29,500</button>
+          <button type="button" class="chip-btn" onclick="setSalary(36000)">36,000</button>
+          <button type="button" class="chip-btn" onclick="setSalary(42000)">42,000</button>
+          <button type="button" class="chip-btn" onclick="setSalary(50000)">50,000</button>
+        </div>
+        <div class="hint">包含底薪及屬於經常性給與之津貼、獎金（依勞基法第2條工資定義）。</div>
+      </div>
+
+      <div class="field">
+        <label for="weekdayHours">平日加班時數（小時）</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" aria-label="減少平日加班時數" onclick="adjustHours('weekdayHours', -0.5)">−</button>
+          <input
+            id="weekdayHours"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="24"
+            step="0.5"
+            value="2"
+          />
+          <button type="button" class="step-btn" aria-label="增加平日加班時數" onclick="adjustHours('weekdayHours', 0.5)">＋</button>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="chip-btn" onclick="setVal('weekdayHours', 0)">0 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('weekdayHours', 1)">1 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('weekdayHours', 2)">2 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('weekdayHours', 3)">3 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('weekdayHours', 4)">4 小時</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="restdayHours">休息日加班時數（小時）</label>
+        <div class="stepper">
+          <button type="button" class="step-btn" aria-label="減少休息日加班時數" onclick="adjustHours('restdayHours', -0.5)">−</button>
+          <input
+            id="restdayHours"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="24"
+            step="0.5"
+            value="4"
+          />
+          <button type="button" class="step-btn" aria-label="增加休息日加班時數" onclick="adjustHours('restdayHours', 0.5)">＋</button>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="chip-btn" onclick="setVal('restdayHours', 0)">0 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('restdayHours', 2)">2 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('restdayHours', 4)">4 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('restdayHours', 8)">8 小時</button>
+          <button type="button" class="chip-btn" onclick="setVal('restdayHours', 10)">10 小時</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hireDate">到職日（受僱日期）</label>
+        <input id="hireDate" type="date" />
+        <div class="hint">以週年制（受僱日起算）計算至今日（<span id="todayText"></span>）之年資與特休天數。</div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" onclick="calculateAll()">重新計算結果</button>
+        <button type="button" class="btn-secondary" onclick="resetForm()">重設</button>
+      </div>
+    </section>
+
+    <!-- 試算結果總覽 -->
+    <section class="card" aria-live="polite" aria-label="試算結果總覽">
+      <h2 class="card-title">2. 試算結果總覽 <span class="badge">即時更新</span></h2>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">加班費合計（元）</div>
+          <div class="stat-value" id="totalOvertimePay">0 元</div>
+          <div class="stat-sub" id="overtimeSub">平日 0 元 ＋ 休息日 0 元</div>
+        </div>
+        <div class="stat-box leave">
+          <div class="stat-label">目前年度特休天數（週年制）</div>
+          <div class="stat-value" id="annualLeaveDays">0 天</div>
+          <div class="stat-sub" id="tenureSub">請選擇到職日</div>
+        </div>
+      </div>
+      <div class="hint">註：加班費若出現小數點，下方步驟會同時顯示精確小數與無條件進位至整數元（確保不低於法定最低標準）。</div>
+    </section>
+
+    <!-- 加班費計算步驟 -->
+    <section class="card" aria-label="加班費計算步驟">
+      <h2 class="card-title">3. 加班費一步一步怎麼算</h2>
+      <div class="step-list" id="overtimeSteps"></div>
+    </section>
+
+    <!-- 特休計算步驟 -->
+    <section class="card" aria-label="特休天數計算步驟">
+      <h2 class="card-title">4. 特休天數一步一步怎麼算</h2>
+      <div class="step-list" id="leaveSteps"></div>
+    </section>
+
+    <!-- 法規與官方網址 -->
+    <footer class="legal-footer">
+      <h2>法規依據與勞動部官方資訊</h2>
+      <ul>
+        <li>
+          <strong>《勞動基準法》第 24 條（延長工時與休息日加班費）</strong><br />
+          平日延長工時：前 2 小時加給 1/3 以上（× 4/3），再延長 2 小時加給 2/3 以上（× 5/3）。<br />
+          休息日出勤：2 小時以內另再加給 1 又 1/3 以上（× 4/3）；第 3～8 小時另再加給 1 又 2/3 以上（× 5/3）；第 9～12 小時另再加給 2 又 2/3 以上（× 8/3，含該小時本薪 1 倍與加給 1 又 2/3 倍）。
+        </li>
+        <li>
+          <strong>《勞動基準法》第 32 條（工作時間延長上限）</strong><br />
+          每日正常工時連同延長工時不得超過 12 小時（平日加班原則上限 4 小時，休息日出勤原則上限 12 小時）。
+        </li>
+        <li>
+          <strong>《勞動基準法》第 38 條（特別休假天數）</strong><br />
+          6 個月以上未滿 1 年：3 日；1 年以上未滿 2 年：7 日；2 年以上未滿 3 年：10 日；3 年以上未滿 5 年：每年 14 日；5 年以上未滿 10 年：每年 15 日；10 年以上：每 1 年加給 1 日，加至 30 日為止。
+        </li>
+        <li>
+          <strong>《勞動基準法施行細則》第 24 條（特休給假期間）</strong><br />
+          勞雇雙方得協商採週年制、曆年制、學年度或約定年度給假，惟總日數不得低於勞基法第 38 條之最低標準。
+        </li>
+      </ul>
+
+      <p style="margin: 0 0 8px;"><strong>官方網站與條文連結：</strong></p>
+      <ul>
+        <li>
+          勞動部官方加班費／特休試算系統：<br />
+          <a href="https://calcr2.mol.gov.tw/" target="_blank" rel="noopener noreferrer">https://calcr2.mol.gov.tw/</a>
+        </li>
+        <li>
+          勞動部全球資訊網：<br />
+          <a href="https://www.mol.gov.tw/" target="_blank" rel="noopener noreferrer">https://www.mol.gov.tw/</a>
+        </li>
+        <li>
+          全國法規資料庫《勞動基準法》全文：<br />
+          <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030001" target="_blank" rel="noopener noreferrer">https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030001</a>
+        </li>
+        <li>
+          全國法規資料庫《勞動基準法施行細則》全文：<br />
+          <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=N0030002" target="_blank" rel="noopener noreferrer">https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=N0030002</a>
+        </li>
+      </ul>
+
+      <div class="disclaimer-box">
+        聲明：本網頁試算結果只供參考，不構成正式法律意見或薪資核發憑證；實際計算與給假方式（例如部分工時、變形工時、曆年制折算或特殊行業規定），請以勞動部說明為準。
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const fmtInt = (n) => Math.round(n).toLocaleString("zh-TW");
+    const fmtDec = (n) => {
+      const rounded = Math.round(n * 100) / 100;
+      return rounded.toLocaleString("zh-TW", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    };
+    const fmtDate = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    function getTodayLocal() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function setSalary(val) {
+      document.getElementById("monthlySalary").value = val;
+      calculateAll();
+    }
+
+    function setVal(id, val) {
+      document.getElementById(id).value = val;
+      calculateAll();
+    }
+
+    function adjustHours(id, delta) {
+      const el = document.getElementById(id);
+      const current = parseFloat(el.value) || 0;
+      const next = Math.max(0, Math.min(24, Math.round((current + delta) * 10) / 10));
+      el.value = next;
+      calculateAll();
+    }
+
+    function resetForm() {
+      document.getElementById("monthlySalary").value = 36000;
+      document.getElementById("weekdayHours").value = 2;
+      document.getElementById("restdayHours").value = 4;
+      const today = getTodayLocal();
+      const defaultHire = new Date(today.getFullYear() - 2, today.getMonth(), today.getDate());
+      document.getElementById("hireDate").value = fmtDate(defaultHire);
+      calculateAll();
+    }
+
+    // 計算週年制精確年資（年、月、日）
+    function diffYMD(start, end) {
+      if (end < start) {
+        return { valid: false, years: 0, months: 0, days: 0 };
+      }
+      let years = end.getFullYear() - start.getFullYear();
+      let months = end.getMonth() - start.getMonth();
+      let days = end.getDate() - start.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+        days += prevMonthLastDay;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      return { valid: true, years, months, days };
+    }
+
+    // 依《勞動基準法》第38條第1項計算特休天數
+    function getAnnualLeaveByTenure(years, months) {
+      if (years === 0 && months < 6) {
+        return { days: 0, tierKey: "lt6m", label: "未滿 6 個月" };
+      }
+      if (years === 0 && months >= 6) {
+        return { days: 3, tierKey: "6m_1y", label: "6 個月以上未滿 1 年" };
+      }
+      if (years === 1) {
+        return { days: 7, tierKey: "1y_2y", label: "1 年以上未滿 2 年" };
+      }
+      if (years === 2) {
+        return { days: 10, tierKey: "2y_3y", label: "2 年以上未滿 3 年" };
+      }
+      if (years >= 3 && years < 5) {
+        return { days: 14, tierKey: "3y_5y", label: "3 年以上未滿 5 年" };
+      }
+      if (years >= 5 && years < 10) {
+        return { days: 15, tierKey: "5y_10y", label: "5 年以上未滿 10 年" };
+      }
+      const extra = years - 9; // 滿10年=16日，每滿1年加1日
+      const total = Math.min(30, 15 + extra);
+      return { days: total, tierKey: "10y_plus", label: `滿 ${years} 年（10 年以上每年加 1 日，上限 30 日）` };
+    }
+
+    function calculateAll() {
+      const salary = Math.max(0, parseFloat(document.getElementById("monthlySalary").value) || 0);
+      const weekdayHours = Math.max(0, parseFloat(document.getElementById("weekdayHours").value) || 0);
+      const restdayHours = Math.max(0, parseFloat(document.getElementById("restdayHours").value) || 0);
+      const hireDateStr = document.getElementById("hireDate").value;
+
+      // 步驟 1：平日每小時工資額
+      const hourlyRate = salary / 240;
+
+      // 步驟 2：平日加班費（依勞基法第24條第1項）
+      const wdTier1 = Math.min(weekdayHours, 2);
+      const wdTier2 = Math.max(0, Math.min(weekdayHours - 2, 2));
+      const wdTier3 = Math.max(0, weekdayHours - 4); // 超過每日4小時上限提醒
+
+      const wdPay1 = wdTier1 * hourlyRate * (4 / 3);
+      const wdPay2 = wdTier2 * hourlyRate * (5 / 3);
+      const wdPay3 = wdTier3 * hourlyRate * 2; // 僅在超過4小時（如天災事變依第32條第4項）時顯示提示
+      const wdExactTotal = wdPay1 + wdPay2 + wdPay3;
+      const wdTotal = Math.ceil(wdExactTotal);
+
+      // 步驟 3：休息日加班費（依勞基法第24條第2項）
+      const rdTier1 = Math.min(restdayHours, 2);
+      const rdTier2 = Math.max(0, Math.min(restdayHours - 2, 6)); // 第3~8小時（共6小時）
+      const rdTier3 = Math.max(0, Math.min(restdayHours - 8, 4)); // 第9~12小時（共4小時）
+      const rdOver12 = Math.max(0, restdayHours - 12);
+
+      const rdPay1 = rdTier1 * hourlyRate * (4 / 3);
+      const rdPay2 = rdTier2 * hourlyRate * (5 / 3);
+      const rdPay3 = (rdTier3 + rdOver12) * hourlyRate * (8 / 3);
+      const rdExactTotal = rdPay1 + rdPay2 + rdPay3;
+      const rdTotal = Math.ceil(rdExactTotal);
+
+      const grandTotal = wdTotal + rdTotal;
+
+      // 更新加班費總覽
+      document.getElementById("totalOvertimePay").textContent = `${fmtInt(grandTotal)} 元`;
+      document.getElementById("overtimeSub").textContent = `平日 ${fmtInt(wdTotal)} 元 ＋ 休息日 ${fmtInt(rdTotal)} 元`;
+
+      // 組合加班費步驟說明
+      const overtimeStepsEl = document.getElementById("overtimeSteps");
+      let wdWarningHtml = "";
+      if (weekdayHours > 4) {
+        wdWarningHtml = `<div class="alert-inline">注意：依《勞動基準法》第32條第2項，一般平日延長工時每日上限為 4 小時（連同正常工時共 12 小時）。超過 4 小時部分，此處僅暫以第24條第1項第3款（天災、事變或突發事件）加倍（× 2）估算，實務上須符合法定要件。</div>`;
+      }
+      let rdWarningHtml = "";
+      if (restdayHours > 12) {
+        rdWarningHtml = `<div class="alert-inline">注意：依《勞動基準法》第32條第2項，休息日一日工作總時數不得超過 12 小時。超過 12 小時部分已超出一般法定工時上限。</div>`;
+      }
+
+      overtimeStepsEl.innerHTML = `
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num">1</span>計算「平日每小時工資額」</span>
+            <strong>${fmtDec(hourlyRate)} 元／時</strong>
+          </div>
+          <div class="calc-line">公式：月薪 ÷ 30 天 ÷ 8 小時 ＝ 月薪 ÷ 240 小時</div>
+          <div class="calc-line">算式：${fmtInt(salary)} ÷ 240 ＝ <strong>${fmtDec(hourlyRate)} 元</strong></div>
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num">2</span>計算「平日加班費」（共 ${fmtDec(weekdayHours)} 小時）</span>
+            <strong>${fmtInt(wdTotal)} 元</strong>
+          </div>
+          <div class="calc-line">• 前 2 小時（加給 1/3，即 × 4/3）：${fmtDec(hourlyRate)} × 4/3 × ${fmtDec(wdTier1)} 小時 ＝ <strong>${fmtDec(wdPay1)} 元</strong></div>
+          <div class="calc-line">• 第 3～4 小時（加給 2/3，即 × 5/3）：${fmtDec(hourlyRate)} × 5/3 × ${fmtDec(wdTier2)} 小時 ＝ <strong>${fmtDec(wdPay2)} 元</strong></div>
+          ${wdTier3 > 0 ? `<div class="calc-line">• 第 5 小時起（暫以加倍 × 2 計）：${fmtDec(hourlyRate)} × 2 × ${fmtDec(wdTier3)} 小時 ＝ <strong>${fmtDec(wdPay3)} 元</strong></div>` : ""}
+          <div class="calc-line">小計：${fmtDec(wdExactTotal)} 元 → 無條件進位至整數為 <strong>${fmtInt(wdTotal)} 元</strong></div>
+          ${wdWarningHtml}
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num">3</span>計算「休息日加班費」（共 ${fmtDec(restdayHours)} 小時）</span>
+            <strong>${fmtInt(rdTotal)} 元</strong>
+          </div>
+          <div class="calc-line">• 第 1～2 小時（另再加給 1 又 1/3，即 × 4/3）：${fmtDec(hourlyRate)} × 4/3 × ${fmtDec(rdTier1)} 小時 ＝ <strong>${fmtDec(rdPay1)} 元</strong></div>
+          <div class="calc-line">• 第 3～8 小時（另再加給 1 又 2/3，即 × 5/3）：${fmtDec(hourlyRate)} × 5/3 × ${fmtDec(rdTier2)} 小時 ＝ <strong>${fmtDec(rdPay2)} 元</strong></div>
+          <div class="calc-line">• 第 9～12 小時（另再加給 2 又 2/3，即 × 8/3）：${fmtDec(hourlyRate)} × 8/3 × ${fmtDec(rdTier3 + rdOver12)} 小時 ＝ <strong>${fmtDec(rdPay3)} 元</strong></div>
+          <div class="calc-line">小計：${fmtDec(rdExactTotal)} 元 → 無條件進位至整數為 <strong>${fmtInt(rdTotal)} 元</strong></div>
+          ${rdWarningHtml}
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num">4</span>加總全部加班費</span>
+            <strong>${fmtInt(grandTotal)} 元</strong>
+          </div>
+          <div class="calc-line">算式：平日 ${fmtInt(wdTotal)} 元 ＋ 休息日 ${fmtInt(rdTotal)} 元 ＝ <strong>${fmtInt(grandTotal)} 元</strong></div>
+        </div>
+      `;
+
+      // 步驟 4：特休計算
+      const today = getTodayLocal();
+      const leaveStepsEl = document.getElementById("leaveSteps");
+
+      if (!hireDateStr) {
+        document.getElementById("annualLeaveDays").textContent = "—";
+        document.getElementById("tenureSub").textContent = "請選擇到職日";
+        leaveStepsEl.innerHTML = `<div class="calc-step"><div class="calc-line">請於上方輸入「到職日」，系統將自動計算年資與特休天數。</div></div>`;
+        return;
+      }
+
+      const [hy, hm, hd] = hireDateStr.split("-").map(Number);
+      const hireDate = new Date(hy, hm - 1, hd);
+      const diff = diffYMD(hireDate, today);
+
+      if (!diff.valid) {
+        document.getElementById("annualLeaveDays").textContent = "0 天";
+        document.getElementById("tenureSub").textContent = "到職日不可晚於今日";
+        leaveStepsEl.innerHTML = `<div class="calc-step"><div class="alert-inline">您輸入的到職日（${hireDateStr}）晚於今日（${fmtDate(today)}），請重新確認日期。</div></div>`;
+        return;
+      }
+
+      const leaveInfo = getAnnualLeaveByTenure(diff.years, diff.months);
+      document.getElementById("annualLeaveDays").textContent = `${leaveInfo.days} 天`;
+      document.getElementById("tenureSub").textContent = `年資：${diff.years} 年 ${diff.months} 個月 ${diff.days} 天（${leaveInfo.label}）`;
+
+      const rows = [
+        { key: "lt6m", tenure: "未滿 6 個月", days: "0 日" },
+        { key: "6m_1y", tenure: "6 個月以上未滿 1 年", days: "3 日" },
+        { key: "1y_2y", tenure: "1 年以上未滿 2 年", days: "7 日" },
+        { key: "2y_3y", tenure: "2 年以上未滿 3 年", days: "10 日" },
+        { key: "3y_5y", tenure: "3 年以上未滿 5 年", days: "每年 14 日" },
+        { key: "5y_10y", tenure: "5 年以上未滿 10 年", days: "每年 15 日" },
+        { key: "10y_plus", tenure: "10 年以上", days: "每 1 年加 1 日，加至 30 日為止" }
+      ];
+
+      const tableRowsHtml = rows
+        .map((r) => `<tr class="${r.key === leaveInfo.tierKey ? "active-row" : ""}"><td>${r.tenure}</td><td>${r.days}</td></tr>`)
+        .join("");
+
+      leaveStepsEl.innerHTML = `
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num blue">1</span>計算受僱年資（週年制）</span>
+            <strong>${diff.years} 年 ${diff.months} 個月 ${diff.days} 天</strong>
+          </div>
+          <div class="calc-line">到職日：<strong>${hireDateStr}</strong></div>
+          <div class="calc-line">試算基準日（今日）：<strong>${fmtDate(today)}</strong></div>
+          <div class="calc-line">累積工作年資：<strong>${diff.years} 年 ${diff.months} 個月又 ${diff.days} 天</strong></div>
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-head">
+            <span><span class="step-num blue">2</span>對照《勞動基準法》第 38 條特休標準</span>
+            <strong>${leaveInfo.days} 天</strong>
+          </div>
+          <div class="calc-line">您的年資落在「<strong>${leaveInfo.label}</strong>」區間，依法當期應有特別休假 <strong>${leaveInfo.days} 日</strong>。</div>
+          <div class="calc-line" style="color: #475569;">提醒：滿 6 個月的 3 日與滿 1 年的 7 日為兩筆獨立權利；若公司採「曆年制」或「學年度」給假（施行細則第 24 條），年度總天數仍不得低於週年制標準。</div>
+          <table class="leave-table" aria-label="勞動基準法第38條特休天數對照表">
+            <thead>
+              <tr><th>繼續工作期間</th><th>法定特別休假日數</th></tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 初始化預設值與事件監聽
+    (function init() {
+      const today = getTodayLocal();
+      document.getElementById("todayText").textContent = fmtDate(today);
+      const defaultHire = new Date(today.getFullYear() - 2, today.getMonth(), today.getDate());
+      document.getElementById("hireDate").value = fmtDate(defaultHire);
+
+      ["monthlySalary", "weekdayHours", "restdayHours", "hireDate"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", calculateAll);
+        document.getElementById(id).addEventListener("change", calculateAll);
+      });
+
+      calculateAll();
+    })();
+  </script>
+</body>
+</html>

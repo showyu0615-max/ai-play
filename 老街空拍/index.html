@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣山城老街 · 黃昏空拍短片</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0b14;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #f6efe6;
+      user-select: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #0d0b14;
+    }
+
+    /* Subtle cinematic vignette over viewport (not baked into video) */
+    .vignette {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 58%, rgba(8, 6, 14, 0.52) 100%);
+    }
+
+    /* Top-left title & flight phase */
+    .hud-top {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .hud-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffe8c8;
+    }
+
+    .hud-sub {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(246, 239, 230, 0.82);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff8c42;
+      box-shadow: 0 0 8px #ff8c42;
+    }
+
+    /* Recording indicator */
+    .rec-badge {
+      position: fixed;
+      top: 22px;
+      right: 26px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(165, 24, 24, 0.86);
+      border: 1px solid rgba(255, 145, 145, 0.5);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .rec-badge.active {
+      display: flex;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff4d4d;
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    /* Bottom control bar */
+    .hud-bottom {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: min(520px, calc(100vw - 32px));
+    }
+
+    .progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(18, 15, 26, 0.62);
+      border: 1px solid rgba(255, 224, 185, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b35, #ffc163);
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    .time-label {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 240, 220, 0.88);
+      min-width: 84px;
+      text-align: right;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 14px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255, 218, 175, 0.28);
+      background: rgba(24, 19, 34, 0.78);
+      color: #fff3e2;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(45, 32, 48, 0.9);
+      border-color: rgba(255, 196, 120, 0.65);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, rgba(214, 72, 40, 0.92), rgba(242, 135, 53, 0.92));
+      border-color: rgba(255, 214, 158, 0.55);
+      color: #fffaf2;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, rgba(232, 82, 48, 0.98), rgba(255, 148, 64, 0.98));
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-toast {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(20, 18, 30, 0.85);
+      border: 1px solid rgba(255, 214, 158, 0.35);
+      font-size: 13px;
+      color: #ffe6c2;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-toast.active {
+      display: flex;
+    }
+
+    .status-toast a {
+      color: #ffb85c;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <div class="hud-top">
+    <div class="hud-title">山城暮色 · 老街空拍</div>
+    <div class="hud-sub">
+      <span class="hud-dot"></span>
+      <span id="phase-label">海面進場 · 穿越薄霧</span>
+    </div>
+  </div>
+
+  <div id="rec-badge" class="rec-badge">
+    <span class="rec-dot"></span>
+    <span>錄製中 1920×1080</span>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="time-label" class="time-label">0.0s / 20.0s</div>
+    </div>
+    <div class="btn-group">
+      <button id="btn-replay" type="button">重新播放</button>
+      <button id="btn-record" type="button" class="primary">存成影片</button>
+    </div>
+    <div id="status-toast" class="status-toast"></div>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      var toast = document.getElementById('status-toast');
+      if (toast) {
+        toast.textContent = '發生錯誤：' + (e.message || '無法載入 3D 畫面');
+        toast.classList.add('active');
+      }
+    });
+  </script>
+  <script src="lib/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

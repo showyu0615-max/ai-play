@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>台南三天兩夜親子小旅行｜手繪貼紙手帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FFFDF7;
+      --dot-color: #E8DEC8;
+      --ink: #3D312A;
+      --ink-soft: #6E5D53;
+      --coral: #FF8A71;
+      --coral-light: #FFE6DF;
+      --yellow: #FFD966;
+      --yellow-light: #FFF6D6;
+      --mint: #88C999;
+      --mint-light: #E4F5E8;
+      --sky: #7EC8E3;
+      --sky-light: #E3F4FA;
+      --lavender: #C5B4E3;
+      --lavender-light: #F1ECFA;
+      --card-bg: #FFFFFF;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-sticker: 4px 5px 0px #3D312A;
+      --shadow-btn: 2px 3px 0px #3D312A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: #F4EFE6;
+      background-image: radial-gradient(var(--dot-color) 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      line-height: 1.55;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* 手機版主容器 */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(to right, rgba(232, 222, 200, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232, 222, 200, 0.28) 1px, transparent 1px);
+      background-size: 24px 24px;
+      box-shadow: 0 0 30px rgba(61, 49, 42, 0.12);
+      padding-bottom: 92px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 頂部手帳封面區 */
+    .hero-header {
+      padding: 20px 18px 14px;
+      position: relative;
+      background: linear-gradient(180deg, #FFF5DF 0%, rgba(255, 253, 247, 0) 100%);
+    }
+
+    .hero-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sticker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(-1.5deg);
+    }
+
+    .hotel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--mint-light);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: rotate(1.5deg);
+    }
+
+    .hero-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+    }
+
+    .hero-title span {
+      display: inline-block;
+      background: linear-gradient(transparent 62%, var(--coral-light) 62%);
+      padding: 0 4px;
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .hero-doodle {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 3px 4px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(4deg);
+    }
+
+    /* 頂部黏貼分頁列 */
+    .tab-nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 253, 247, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border-bottom: 2px dashed #D8CBB8;
+    }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 7px 2px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .tab-btn .tab-emoji {
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .tab-btn:active {
+      transform: translate(1px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .tab-btn.active[data-tab="day1"] { background: var(--coral-light); transform: translateY(-2px); }
+    .tab-btn.active[data-tab="day2"] { background: var(--yellow-light); transform: translateY(-2px); }
+    .tab-btn.active[data-tab="day3"] { background: var(--mint-light); transform: translateY(-2px); }
+    .tab-btn.active[data-tab="rain"] { background: var(--sky-light); transform: translateY(-2px); }
+    .tab-btn.active[data-tab="pack"] { background: var(--lavender-light); transform: translateY(-2px); }
+
+    /* 分頁內容區 */
+    .tab-panel {
+      display: none;
+      padding: 16px 16px 24px;
+      animation: popIn 0.24s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 每日主題橫幅 */
+    .day-banner {
+      position: relative;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 14px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 96px;
+      height: 20px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(255, 138, 113, 0.72),
+        rgba(255, 138, 113, 0.72) 8px,
+        rgba(255, 217, 102, 0.72) 8px,
+        rgba(255, 217, 102, 0.72) 16px
+      );
+      border: 1.5px solid rgba(61, 49, 42, 0.35);
+      border-radius: 3px;
+    }
+
+    .day-banner.day2 .washi-tape {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 217, 102, 0.8),
+        rgba(255, 217, 102, 0.8) 8px,
+        rgba(126, 200, 227, 0.65) 8px,
+        rgba(126, 200, 227, 0.65) 16px
+      );
+    }
+
+    .day-banner.day3 .washi-tape {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(136, 201, 153, 0.8),
+        rgba(136, 201, 153, 0.8) 8px,
+        rgba(255, 230, 223, 0.9) 8px,
+        rgba(255, 230, 223, 0.9) 16px
+      );
+    }
+
+    .day-banner h2 {
+      margin: 4px 0 4px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .day-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .route-summary {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #D8CBB8;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .route-chip {
+      background: #FFF6D6;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+    }
+
+    /* 景點貼紙卡片 */
+    .spot-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sticker);
+      transition: transform 0.15s ease;
+    }
+
+    .spot-card.tilt-left { transform: rotate(-0.5deg); }
+    .spot-card.tilt-right { transform: rotate(0.5deg); }
+
+    .spot-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .spot-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .spot-sticker-icon {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 2px 3px 0 var(--ink);
+      background: var(--yellow-light);
+    }
+
+    .spot-card.coral .spot-sticker-icon { background: var(--coral-light); }
+    .spot-card.mint .spot-sticker-icon { background: var(--mint-light); }
+    .spot-card.sky .spot-sticker-icon { background: var(--sky-light); }
+    .spot-card.lavender .spot-sticker-icon { background: var(--lavender-light); }
+
+    .spot-order {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: var(--ink);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .spot-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .spot-tag {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      background: #FFFDF7;
+    }
+
+    .spot-desc {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+    }
+
+    .spot-meta-box {
+      background: #FAF5EB;
+      border: 1.5px dashed #B9A996;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .spot-meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .spot-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kid-tip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #9A5B25;
+      background: #FFF2DC;
+      border-radius: 10px;
+      padding: 5px 9px;
+      flex: 1;
+    }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--coral);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 9px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-btn);
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .map-btn:active {
+      transform: translate(1px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .map-btn.sky { background: #4CA9CC; }
+    .map-btn.mint { background: #5CA972; }
+
+    /* 景點間交通虛線連接器 */
+    .route-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 0;
+      position: relative;
+    }
+
+    .route-connector::before {
+      content: "";
+      position: absolute;
+      left: 38px;
+      top: 0;
+      bottom: 0;
+      border-left: 2.5px dashed #C7B8A3;
+      z-index: 0;
+    }
+
+    .transit-badge {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      box-shadow: 2px 2px 0 rgba(61, 49, 42, 0.15);
+    }
+
+    /* 住宿小提醒卡 */
+    .stay-note {
+      margin-top: 18px;
+      background: var(--yellow-light);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* 下雨備案區 */
+    .rain-intro {
+      background: var(--sky-light);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .rain-intro h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .rain-intro p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .rain-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 行李清單區 */
+    .pack-header-card {
+      background: var(--lavender-light);
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .pack-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pack-header-card h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .reset-btn {
+      appearance: none;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .reset-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+    }
+
+    .progress-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar-bg {
+      height: 14px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--yellow));
+      transition: width 0.25s ease;
+    }
+
+    .pack-group {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sticker);
+    }
+
+    .pack-group-title {
+      margin: 0 0 10px;
+      font-size: 15.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-bottom: 7px;
+      border-bottom: 2px dashed #E2D6C3;
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid #EAE0D0;
+      background: #FFFDF9;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      user-select: none;
+    }
+
+    .check-item.checked {
+      background: #F1F8F3;
+      border-color: var(--mint);
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      background: #fff;
+      position: relative;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .check-item input[type="checkbox"]:checked {
+      background: var(--mint);
+    }
+
+    .check-item input[type="checkbox"]:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .check-label {
+      font-size: 14px;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .check-item.checked .check-label {
+      text-decoration: line-through;
+      color: #8D837A;
+    }
+
+    .add-item-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-item-input {
+      flex: 1;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #fff;
+      outline: none;
+    }
+
+    .add-item-btn {
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 13.5px;
+      padding: 0 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* 底部可愛快速切換列 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 452px;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 0 6px 0 var(--ink);
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+    }
+
+    .bottom-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      padding-left: 6px;
+    }
+
+    .bottom-next-btn {
+      appearance: none;
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 7px 13px;
+      border-radius: 13px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .bottom-next-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部手繪封面 -->
+    <header class="hero-header">
+      <div class="hero-badge-row">
+        <span class="sticker-pill">👨‍👩‍👧 兩大一小親子行</span>
+        <span class="hotel-pill">🏡 住：中西區</span>
+      </div>
+      <div class="hero-title-wrap">
+        <div>
+          <h1 class="hero-title"><span>台南三天兩夜</span>小旅行</h1>
+          <p class="hero-sub">古蹟散步 × 博物館吹冷氣 × 夕陽與伴手禮手帳</p>
+        </div>
+        <div class="hero-doodle" aria-hidden="true">
+          <!-- 手繪太陽與古蹟小插圖 -->
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <circle cx="34" cy="14" r="7" fill="#FFD966" stroke="#3D312A" stroke-width="2.5"/>
+            <path d="M34 3V5M34 23V25M23 14H25M43 14H45M26.5 6.5L28 8M40 20L41.5 21.5M41.5 6.5L40 8M28 20L26.5 21.5" stroke="#3D312A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M8 38H34V27H29V22H13V27H8V38Z" fill="#FF8A71" stroke="#3D312A" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="17" y="30" width="8" height="8" rx="4" fill="#FFFDF7" stroke="#3D312A" stroke-width="2"/>
+            <path d="M5 38H43" stroke="#3D312A" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- 五個分頁導覽列 -->
+    <nav class="tab-nav-wrap" aria-label="行程分頁">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="day1" onclick="switchTab('day1')">
+          <span class="tab-emoji">🌅</span>
+          <span>Day 1</span>
+        </button>
+        <button class="tab-btn" data-tab="day2" onclick="switchTab('day2')">
+          <span class="tab-emoji">🏛️</span>
+          <span>Day 2</span>
+        </button>
+        <button class="tab-btn" data-tab="day3" onclick="switchTab('day3')">
+          <span class="tab-emoji">🎁</span>
+          <span>Day 3</span>
+        </button>
+        <button class="tab-btn" data-tab="rain" onclick="switchTab('rain')">
+          <span class="tab-emoji">☔</span>
+          <span>雨備案</span>
+        </button>
+        <button class="tab-btn" data-tab="pack" onclick="switchTab('pack')">
+          <span class="tab-emoji">🧳</span>
+          <span>行李單</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- DAY 1 -->
+    <section id="tab-day1" class="tab-panel active">
+      <div class="day-banner">
+        <div class="washi-tape"></div>
+        <h2>Day 1｜安平樹蔭探險 × 夕陽散步</h2>
+        <p>從中西區出發往安平！早上先看樹屋避太陽，中午逛古堡吃小吃，傍晚再去海邊追夕陽。</p>
+        <div class="route-summary">
+          <span class="route-chip">中西區出發</span> ➜
+          <span class="route-chip">安平樹屋</span> ➜
+          <span class="route-chip">安平古堡</span> ➜
+          <span class="route-chip">看夕陽</span>
+        </div>
+      </div>
+
+      <article class="spot-card mint tilt-left">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🌳</div>
+            <div>
+              <span class="spot-order">STOP 01・上午</span>
+              <h3 class="spot-name">安平樹屋</h3>
+            </div>
+          </div>
+          <span class="spot-tag">探險首站</span>
+        </div>
+        <p class="spot-desc">巨大老榕樹氣根包圍紅磚老倉庫，還有空中木棧道可以穿梭，像走進森林秘境，早上來光影最美又比較涼爽。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>從中西區過來約 15–20 分鐘車程，先逛有樹蔭的地方最適合小孩。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">👶 園區平緩好走、有洗手間</span>
+          <a class="map-btn mint" href="https://www.google.com/maps/search/?api=1&query=安平樹屋" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="route-connector">
+        <span class="transit-badge">🚶 步行約 5 分鐘（順路接安平老街吃午餐）</span>
+      </div>
+
+      <article class="spot-card coral tilt-right">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🏰</div>
+            <div>
+              <span class="spot-order">STOP 02・午後</span>
+              <h3 class="spot-name">安平古堡</h3>
+            </div>
+          </div>
+          <span class="spot-tag">經典地標</span>
+        </div>
+        <p class="spot-desc">台南必訪紅磚古城！先在旁邊安平老街吃碗豆花、蝦捲或買蜜餞補充體力，再帶小朋友登瞭望台看安平風景。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>緊鄰安平樹屋與老街，中午用餐選擇多、不用再搭車。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🍧 記得補水、避開正午烈日</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=安平古堡" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="route-connector">
+        <span class="transit-badge">🚗 車程約 6–8 分鐘往海邊</span>
+      </div>
+
+      <article class="spot-card tilt-left">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🌇</div>
+            <div>
+              <span class="spot-order">STOP 03・傍晚</span>
+              <h3 class="spot-name">安平觀夕平台（看夕陽）</h3>
+            </div>
+          </div>
+          <span class="spot-tag">日落放電</span>
+        </div>
+        <p class="spot-desc">傍晚太陽不刺眼了，帶小朋友到沙灘邊踩踩水、看船隻與橘紅色夕陽慢慢落下，吹海風超療癒！</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認（戶外海岸，建議查好當日日落時間）</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>安平最西邊，看完夕陽剛好回中西區吃晚餐休息。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🧥 海邊風較大，帶件薄外套</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=安平觀夕平台" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="stay-note">
+        <span>🌙</span>
+        <div><strong>晚上回中西區住宿：</strong>看完夕陽回中西區放東西，附近國華街、海安路或保安路都有很多親子友善小吃！</div>
+      </div>
+    </section>
+
+    <!-- DAY 2 -->
+    <section id="tab-day2" class="tab-panel">
+      <div class="day-banner day2">
+        <div class="washi-tape"></div>
+        <h2>Day 2｜奇美城堡看展覽 × 神農街點燈夜遊</h2>
+        <p>白天往南去奇美博物館吹冷氣拍大片，傍晚回到中西區住處附近，悠閒逛古色古香的神農街。</p>
+        <div class="route-summary">
+          <span class="route-chip">中西區出發</span> ➜
+          <span class="route-chip">奇美博物館</span> ➜
+          <span class="route-chip">回中西區神農街</span>
+        </div>
+      </div>
+
+      <article class="spot-card tilt-left">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🏛️</div>
+            <div>
+              <span class="spot-order">STOP 01・上午至下午</span>
+              <h3 class="spot-name">奇美博物館</h3>
+            </div>
+          </div>
+          <span class="spot-tag">親子必去</span>
+        </div>
+        <p class="spot-desc">像歐洲宮殿一樣超好拍！戶外草地大、有噴泉與天鵝，館內有超壯觀的動物標本區、古兵器與樂器展，小孩會看呆。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認（留意休館日與是否需預約）</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>從中西區出發約 20–25 分鐘，建議安排半天以上慢慢逛。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🦁 動物廳超受小朋友歡迎</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=奇美博物館" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="route-connector">
+        <span class="transit-badge">🚗 回中西區車程約 25 分鐘（可先回飯店午休）</span>
+      </div>
+
+      <article class="spot-card coral tilt-right">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🏮</div>
+            <div>
+              <span class="spot-order">STOP 02・傍晚至晚上</span>
+              <h3 class="spot-name">神農街</h3>
+            </div>
+          </div>
+          <span class="spot-tag">老屋燈籠</span>
+        </div>
+        <p class="spot-desc">天色微暗時掛滿燈籠最美！保存良好的五條港老街屋，有可愛選物小店、童玩與點心，步行就能接海安路吃晚餐。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認（街道全天開放，各店家時間不同）</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>就在中西區住宿附近，逛完直接走回飯店休息超輕鬆。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🐾 巷弄較窄，牽好小朋友</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=台南神農街" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="stay-note">
+        <span>💡</span>
+        <div><strong>貼心提醒：</strong>奇美博物館戶外很大，建議早上比較涼時先拍外觀，中午太陽大再進館吹冷氣吃飯！</div>
+      </div>
+    </section>
+
+    <!-- DAY 3 -->
+    <section id="tab-day3" class="tab-panel">
+      <div class="day-banner day3">
+        <div class="washi-tape"></div>
+        <h2>Day 3｜中西區古蹟散步 × 伴手禮滿載回家</h2>
+        <p>最後一天全部都在中西區！距離超近、不趕行程，輕鬆散步買好買滿再回家。</p>
+        <div class="route-summary">
+          <span class="route-chip">臺南孔廟</span> ➜
+          <span class="route-chip">林百貨</span> ➜
+          <span class="route-chip">伴手禮採買回家</span>
+        </div>
+      </div>
+
+      <article class="spot-card mint tilt-left">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">📜</div>
+            <div>
+              <span class="spot-order">STOP 01・上午</span>
+              <h3 class="spot-name">臺南孔廟</h3>
+            </div>
+          </div>
+          <span class="spot-tag">全臺首學</span>
+        </div>
+        <p class="spot-desc">紅牆配大草地與老榕樹，非常舒服好走！小朋友可以在草地旁看松鼠，對面的府中街（孔廟商圈）也很適合散步。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>在中西區核心地帶，退房寄放行李後散步過來剛剛好。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🌿 草地樹蔭多，拍全家福超美</span>
+          <a class="map-btn mint" href="https://www.google.com/maps/search/?api=1&query=臺南孔廟" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="route-connector">
+        <span class="transit-badge">🚶 步行約 6–8 分鐘</span>
+      </div>
+
+      <article class="spot-card tilt-right">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🏬</div>
+            <div>
+              <span class="spot-order">STOP 02・中午</span>
+              <h3 class="spot-name">林百貨</h3>
+            </div>
+          </div>
+          <span class="spot-tag">復古電梯</span>
+        </div>
+        <p class="spot-desc">台南超可愛的復古小百貨！帶小孩搭看看指針式老電梯，頂樓還有神社鳥居與超大椪餅打卡點，吹冷氣逛文創超愜意。</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>從孔廟走過來不用 10 分鐘，樓下就是中正路很好逛。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🛗 指針電梯會讓小孩超好奇</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=台南林百貨" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+
+      <div class="route-connector">
+        <span class="transit-badge">🚶 林百貨內＆中西區周邊步行採買</span>
+      </div>
+
+      <article class="spot-card coral tilt-left">
+        <div class="spot-top">
+          <div class="spot-left">
+            <div class="spot-sticker-icon">🛍️</div>
+            <div>
+              <span class="spot-order">STOP 03・下午回家前</span>
+              <h3 class="spot-name">買伴手禮回家</h3>
+            </div>
+          </div>
+          <span class="spot-tag">滿載而歸</span>
+        </div>
+        <p class="spot-desc">林百貨裡就有許多台南特色零食與文創禮盒；周邊中西區也可順買布丁、手工煎餅、蝦餅、蜜餞或椪餅，買完直接去拿行李回家！</p>
+        <div class="spot-meta-box">
+          <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認（依各伴手禮店家為主）</span></div>
+          <div class="spot-meta-row"><span>📌</span><span><strong>順遊理由：</strong>最後一站才買才不會提太重，中西區選擇多又集中。</span></div>
+        </div>
+        <div class="spot-actions">
+          <span class="kid-tip">🧊 買布丁記得加購保冷袋</span>
+          <a class="map-btn" href="https://www.google.com/maps/search/?api=1&query=台南中西區伴手禮" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- 下雨備案 -->
+    <section id="tab-rain" class="tab-panel">
+      <div class="rain-intro">
+        <h2>☔ 台南下雨備案（室內親子版）</h2>
+        <p>遇到下雨或太陽太大也不用怕！以下都是室內為主、離中西區近或小孩會喜歡的雨天好去處。</p>
+      </div>
+
+      <div class="rain-stack">
+        <article class="spot-card sky tilt-left">
+          <div class="spot-top">
+            <div class="spot-left">
+              <div class="spot-sticker-icon">🎨</div>
+              <div>
+                <span class="spot-order">雨備 A・中西區</span>
+                <h3 class="spot-name">臺南市美術館 2 館</h3>
+              </div>
+            </div>
+            <span class="spot-tag">純白室內</span>
+          </div>
+          <p class="spot-desc">就在孔廟與林百貨旁邊！純白幾何建築室內空間寬敞又有冷氣，下雨天可以優雅看展、喝咖啡躲雨。</p>
+          <div class="spot-meta-box">
+            <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+            <div class="spot-meta-row"><span>💡</span><span><strong>可替換：</strong>Day 1 夕陽或 Day 3 戶外散步。</span></div>
+          </div>
+          <div class="spot-actions">
+            <span class="kid-tip">☕ 館內有餐廳與洗手間</span>
+            <a class="map-btn sky" href="https://www.google.com/maps/search/?api=1&query=臺南市美術館2館" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+          </div>
+        </article>
+
+        <article class="spot-card sky tilt-right">
+          <div class="spot-top">
+            <div class="spot-left">
+              <div class="spot-sticker-icon">⚖️</div>
+              <div>
+                <span class="spot-order">雨備 B・中西區</span>
+                <h3 class="spot-name">原臺南地方法院（司法博物館）</h3>
+              </div>
+            </div>
+            <span class="spot-tag">免費好拍</span>
+          </div>
+          <p class="spot-desc">走路就能到美術館 2 館！超美的巴洛克圓頂大廳，還有模擬法庭與拘留室體驗，小朋友覺得像玩角色扮演一樣有趣。</p>
+          <div class="spot-meta-box">
+            <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+            <div class="spot-meta-row"><span>💡</span><span><strong>可替換：</strong>Day 3 孔廟戶外行程。</span></div>
+          </div>
+          <div class="spot-actions">
+            <span class="kid-tip">🏛️ 全室內躲雨超方便</span>
+            <a class="map-btn sky" href="https://www.google.com/maps/search/?api=1&query=臺南司法博物館" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+          </div>
+        </article>
+
+        <article class="spot-card sky tilt-left">
+          <div class="spot-top">
+            <div class="spot-left">
+              <div class="spot-sticker-icon">🚂</div>
+              <div>
+                <span class="spot-order">雨備 C・安南區</span>
+                <h3 class="spot-name">國立臺灣歷史博物館</h3>
+              </div>
+            </div>
+            <span class="spot-tag">兒童廳放電</span>
+          </div>
+          <p class="spot-desc">如果整天都在下大雨，非常推薦帶小孩來這裡！館內很大、有「兒童廳」與時光車站等互動裝置，可以玩上半天。</p>
+          <div class="spot-meta-box">
+            <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+            <div class="spot-meta-row"><span>💡</span><span><strong>可替換：</strong>Day 1 安平戶外大雨時改來這裡。</span></div>
+          </div>
+          <div class="spot-actions">
+            <span class="kid-tip">🧒 親子設施超齊全</span>
+            <a class="map-btn sky" href="https://www.google.com/maps/search/?api=1&query=國立臺灣歷史博物館" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+          </div>
+        </article>
+
+        <article class="spot-card sky tilt-right">
+          <div class="spot-top">
+            <div class="spot-left">
+              <div class="spot-sticker-icon">🏛️</div>
+              <div>
+                <span class="spot-order">雨備 D・仁德區</span>
+                <h3 class="spot-name">奇美博物館（風雨無阻）</h3>
+              </div>
+            </div>
+            <span class="spot-tag">室內首選</span>
+          </div>
+          <p class="spot-desc">Day 2 的奇美博物館本身就是超大室內展館！若第二天遇到下雨，直接減少戶外草地拍照時間、專心逛展區就完全沒問題。</p>
+          <div class="spot-meta-box">
+            <div class="spot-meta-row"><span>🕒</span><span><strong>營業時間：</strong>出發前再確認</span></div>
+          </div>
+          <div class="spot-actions">
+            <span class="kid-tip">☔ 門口下車即可進館</span>
+            <a class="map-btn sky" href="https://www.google.com/maps/search/?api=1&query=奇美博物館" target="_blank" rel="noopener noreferrer">📍 開地圖</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 行李清單 -->
+    <section id="tab-pack" class="tab-panel">
+      <div class="pack-header-card">
+        <div class="pack-header-top">
+          <h2>🧳 兩大一小行李清單</h2>
+          <button class="reset-btn" type="button" onclick="resetChecklist()">重置勾選</button>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-text">
+            <span>打包進度</span>
+            <span id="pack-progress-label">0 / 0 完成</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="pack-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="checklist-container"></div>
+
+      <div class="pack-group">
+        <h3 class="pack-group-title">✏️ 自己加一項</h3>
+        <div class="add-item-row">
+          <input id="custom-item-input" class="add-item-input" type="text" placeholder="例如：小孩最愛的玩偶、奶瓶..." />
+          <button class="add-item-btn" type="button" onclick="addCustomItem()">新增</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部快速切換列 -->
+    <div class="bottom-bar">
+      <div class="bottom-info" id="bottom-status">📍 目前在：Day 1 安平</div>
+      <button class="bottom-next-btn" type="button" onclick="goNextTab()">下一頁 ➜</button>
+    </div>
+  </div>
+
+  <script>
+    const TAB_ORDER = ['day1', 'day2', 'day3', 'rain', 'pack'];
+    const TAB_LABELS = {
+      day1: '📍 目前在：Day 1 安平',
+      day2: '📍 目前在：Day 2 奇美＆神農街',
+      day3: '📍 目前在：Day 3 孔廟＆伴手禮',
+      rain: '☔ 目前在：下雨備案',
+      pack: '🧳 目前在：行李清單'
+    };
+
+    let currentTab = 'day1';
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+      });
+      document.getElementById('bottom-status').textContent = TAB_LABELS[tabId] || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goNextTab() {
+      const idx = TAB_ORDER.indexOf(currentTab);
+      const next = TAB_ORDER[(idx + 1) % TAB_ORDER.length];
+      switchTab(next);
+    }
+
+    /* 行李清單資料與 localStorage 記憶 */
+    const DEFAULT_GROUPS = [
+      {
+        id: 'docs',
+        title: '🪪 證件與隨身必備',
+        items: [
+          { id: 'd1', text: '大人＆小孩健保卡、身分證' },
+          { id: 'd2', text: '駕照（若需租車／騎車）' },
+          { id: 'd3', text: '現金（逛老街小吃很好用）＆悠遊卡' },
+          { id: 'd4', text: '手機、行動電源、充電線' }
+        ]
+      },
+      {
+        id: 'clothes',
+        title: '👕 兩大一小衣物與防曬雨具',
+        items: [
+          { id: 'c1', text: '三天兩夜換洗衣物＆睡衣' },
+          { id: 'c2', text: '薄外套／防風外套（觀夕平台海邊會起風）' },
+          { id: 'c3', text: '好走運動鞋、遮陽帽、太陽眼鏡' },
+          { id: 'c4', text: '摺疊傘／輕便雨衣（備用）' }
+        ]
+      },
+      {
+        id: 'kid',
+        title: '🧸 小朋友專屬小物',
+        items: [
+          { id: 'k1', text: '水壺（隨時補水）' },
+          { id: 'k2', text: '濕紙巾、面紙、小毛巾' },
+          { id: 'k3', text: '小孩備用衣物 1–2 套（玩沙／流汗替換）' },
+          { id: 'k4', text: '小零食、安撫玩具／小繪本' },
+          { id: 'k5', text: '兒童防曬乳＆防蚊液（安平樹屋需要）' },
+          { id: 'k6', text: '輕便推車或背巾（視孩子年齡）' }
+        ]
+      },
+      {
+        id: 'stay',
+        title: '🪥 住宿＆採買準備',
+        items: [
+          { id: 's1', text: '個人牙刷牙膏、洗面乳（部分旅宿不主動提供）' },
+          { id: 's2', text: '個人常備藥品、OK 繃、防暈藥' },
+          { id: 's3', text: '大型摺疊購物袋（Day 3 裝伴手禮用！）' }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY_CHECKED = 'tainan_trip_checked_v1';
+    const STORAGE_KEY_CUSTOM = 'tainan_trip_custom_items_v1';
+
+    function getCheckedMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKED)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCheckedMap(map) {
+      localStorage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(map));
+    }
+
+    function getCustomItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomItems(items) {
+      localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(items));
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const checkedMap = getCheckedMap();
+      const customItems = getCustomItems();
+
+      const groups = [...DEFAULT_GROUPS];
+      if (customItems.length > 0) {
+        groups.push({
+          id: 'custom',
+          title: '⭐ 自訂補充清單',
+          items: customItems
+        });
+      }
+
+      let total = 0;
+      let done = 0;
+
+      container.innerHTML = groups.map(group => {
+        const listHtml = group.items.map(item => {
+          total += 1;
+          const isChecked = !!checkedMap[item.id];
+          if (isChecked) done += 1;
+          return `
+            <li>
+              <label class="check-item ${isChecked ? 'checked' : ''}">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)" />
+                <span class="check-label">${escapeHtml(item.text)}</span>
+              </label>
+            </li>
+          `;
+        }).join('');
+
+        return `
+          <div class="pack-group">
+            <h3 class="pack-group-title">${group.title}</h3>
+            <ul class="check-list">${listHtml}</ul>
+          </div>
+        `;
+      }).join('');
+
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('pack-progress-label').textContent = `${done} / ${total} 完成（${pct}%）`;
+      document.getElementById('pack-progress-bar').style.width = `${pct}%`;
+    }
+
+    function toggleCheck(id, checked) {
+      const map = getCheckedMap();
+      map[id] = checked;
+      saveCheckedMap(map);
+      renderChecklist();
+    }
+
+    function addCustomItem() {
+      const input = document.getElementById('custom-item-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const items = getCustomItems();
+      items.push({ id: 'custom_' + Date.now(), text });
+      saveCustomItems(items);
+      input.value = '';
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      if (!confirm('要把所有打勾的行李項目清空重來嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY_CHECKED);
+      renderChecklist();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[s]));
+    }
+
+    document.getElementById('custom-item-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addCustomItem();
+    });
+
+    renderChecklist();
+  </script>
+</body>
+</html>

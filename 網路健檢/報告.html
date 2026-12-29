@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家裡網路健檢報告</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #16a34a;
+      --good-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #ffffff;
+      padding: 28px 32px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 15px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .section h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fafcff;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .tag.good {
+      background: var(--good-soft);
+      color: var(--good);
+    }
+
+    .tag.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: center;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+    }
+
+    tr.median-row td {
+      background: var(--accent-soft);
+      font-weight: 700;
+      color: #1e40af;
+    }
+
+    .explain-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 16px;
+    }
+
+    .explain-box strong {
+      color: #1d4ed8;
+    }
+
+    .cause-list {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .cause-list li {
+      margin-bottom: 12px;
+    }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .difficulty {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rule-note {
+      background: var(--warn-soft);
+      color: #92400e;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>家裡網路健檢報告</h1>
+      <p>這次檢查只看不改、沒有安裝任何軟體，連續測了 3 次並取「中間值」來判斷狀況。</p>
+      <div class="badge-row">
+        <span class="badge">檢測日期：2026-12-27</span>
+        <span class="badge">測試次數：3 次取中間值</span>
+        <span class="badge">隱私保護：已隱藏網路名稱、IP 與設備名稱</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📊 一、健檢核心成績（三次測試中間值）</h2>
+      <div class="grid">
+        <div class="metric-card">
+          <div class="metric-label">Wi-Fi 訊號強度</div>
+          <div class="metric-value">94%</div>
+          <div class="metric-sub">訊號功率 -40 dBm</div>
+          <span class="tag good">訊號非常強</span>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">使用的頻段與頻道</div>
+          <div class="metric-value">5 GHz / 161</div>
+          <div class="metric-sub">連線規格 802.11ax（Wi-Fi 6）</div>
+          <span class="tag good">高速少干擾頻段</span>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">下載 / 上傳速度</div>
+          <div class="metric-value">80.69 / 43.78</div>
+          <div class="metric-sub">單位：Mbps（百萬位元/秒）</div>
+          <span class="tag warn">日常夠用，多人搶會變慢</span>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">連到路由器 / 外網時間</div>
+          <div class="metric-value">1.6 / 5.8 ms</div>
+          <div class="metric-sub">掉包率皆為 0%</div>
+          <span class="tag good">反應超快且穩定</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>📋 二、三次實測詳細數據</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>測試項目</th>
+            <th>第 1 次</th>
+            <th>第 2 次</th>
+            <th>第 3 次</th>
+            <th>中間值（代表成績）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Wi-Fi 訊號強度</td>
+            <td>94% (-40 dBm)</td>
+            <td>94% (-40 dBm)</td>
+            <td>94% (-40 dBm)</td>
+            <td>94% (-40 dBm)</td>
+          </tr>
+          <tr>
+            <td>頻段 / 頻道</td>
+            <td>5 GHz / 161</td>
+            <td>5 GHz / 161</td>
+            <td>5 GHz / 161</td>
+            <td>5 GHz / 161</td>
+          </tr>
+          <tr>
+            <td>下載速度 (Mbps)</td>
+            <td>75.47</td>
+            <td>80.69</td>
+            <td>94.67</td>
+            <td>80.69 Mbps</td>
+          </tr>
+          <tr>
+            <td>上傳速度 (Mbps)</td>
+            <td>37.13</td>
+            <td>43.78</td>
+            <td>44.29</td>
+            <td>43.78 Mbps</td>
+          </tr>
+          <tr>
+            <td>連到路由器延遲 (ms)</td>
+            <td>1.0</td>
+            <td>1.6</td>
+            <td>2.2</td>
+            <td>1.6 ms</td>
+          </tr>
+          <tr>
+            <td>連到外網延遲 (ms)</td>
+            <td>5.2</td>
+            <td>7.4</td>
+            <td>5.8</td>
+            <td>5.8 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>🔍 三、問題比較可能出在哪裡？（白話版）</h2>
+      <div class="explain-box">
+        <strong>先講結論：</strong>你的電腦跟家裡路由器之間的連線「其實很健康」！訊號高達 94%、用的是快速的 5 GHz 頻段、連到路由器和連到外面都只要幾毫秒，也沒有斷線掉包。
+      </div>
+      <p>那為什麼你還是會覺得網路慢？用馬路來比喻的話，問題比較可能出在以下這幾個地方：</p>
+      <ul class="cause-list">
+        <li>
+          <strong>1. 馬路寬度有限，有人同時在搶車道（最常見）</strong><br>
+          你家測出來的下載大約 80 Mbps、上傳約 44 Mbps，這大概夠 1～2 個人順順看影片或打遊戲。但如果家裡有其他手機、電視或電腦同時在更新遊戲、看高畫質影片或上傳雲端備份，這條路很快就會塞滿，你就會覺得突然變卡。
+        </li>
+        <li>
+          <strong>2. 卡在「對面網站」或「找路（DNS）」變慢，不是你家網路慢</strong><br>
+          你連到外網測試點只要 5.8 毫秒，代表出門這一段很快；但如果你開特定網頁、看特定影片或打特定遊戲會轉圈圈，有時候是對方的伺服器太忙，或是網址翻譯系統剛好繞了遠路。
+        </li>
+        <li>
+          <strong>3. 路由器跑久了累了，或是線材把速度卡在 100 Mbps 上限</strong><br>
+          你有沒有發現下載速度剛好都在 80～95 Mbps 之間、上不去 100？這可能是家裡申辦的方案本來就是 100M 左右，也有可能是數據機連到路由器的那條網路線太舊，或是路由器開太久沒重開，導致最高速度被卡住。
+        </li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>🛠️ 四、先試這三件事（由簡單到麻煩，一次只改一件）</h2>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">第 1 步：先抓出是不是有程式或家人在「偷吃網速」</span>
+          <span class="difficulty">難度：★☆☆（最簡單）</span>
+        </div>
+        <p>先把電腦上沒在用的下載、遊戲自動更新、雲端硬碟同步關掉，也問一下家人是不是正在看高畫質影片或下載大檔案。只做這件事後，試著用網路 5 分鐘，看看會不會馬上變順。</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">第 2 步：把數據機和路由器「拔掉插頭重開」</span>
+          <span class="difficulty">難度：★★☆（很簡單）</span>
+        </div>
+        <p>就像手機用久會卡、重開機就會順一樣，把家裡數據機跟路由器的電源線拔掉，等 30 秒讓裡面的暫存垃圾清乾淨，再插回去等 2 分鐘連線。<strong>注意：不要去戳機器上的重置（Reset）小孔！</strong>重開完再測測看體感速度。</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-title">第 3 步：檢查數據機接路由器的「網路線」，或試著改插有線網路</span>
+          <span class="difficulty">難度：★★★（稍微麻煩）</span>
+        </div>
+        <p>檢查數據機連到路由器之間那條線有沒有鬆掉、折到，或線身上印的字是不是舊規格（如果只寫 <code>CAT.5</code> 而沒有 <code>e</code>，速度就會被鎖在 100 Mbps）。如果電腦方便的話，也可以試著拿一條網路線直接插路由器上網，用來確認是不是無線干擾或舊線造成的問題。</p>
+      </div>
+
+      <div class="rule-note">
+        💡 <strong>重要原則：一次只改一件事！</strong><br>
+        做完第 1 步先觀察一下；確定沒改善再做第 2 步。這樣如果網路突然變順了，你才會知道到底是哪一個方法真正解決了問題。
+      </div>
+    </div>
+
+    <div class="footer">
+      本報告僅做唯讀檢測，未更動任何系統或網路設定，亦未安裝任何額外程式。
+    </div>
+  </div>
+</body>
+</html>

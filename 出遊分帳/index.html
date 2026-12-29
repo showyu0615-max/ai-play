@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>出遊分帳小幫手</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --danger: #e11d48;
+      --danger-soft: #ffe4e6;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --line: #06c755;
+      --line-dark: #05a847;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-header-light {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .btn-header-light:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-header-danger {
+      background: rgba(225, 29, 72, 0.85);
+      color: #fff;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-header-danger:hover {
+      background: var(--danger);
+    }
+
+    .btn-line {
+      background: var(--line);
+      color: #fff;
+      width: 100%;
+      font-size: 16px;
+      min-height: 52px;
+      box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28);
+    }
+
+    .btn-line:hover {
+      background: var(--line-dark);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 800;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px; /* Prevents iOS zoom */
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .add-member-btn {
+      width: auto;
+      min-width: 84px;
+      flex-shrink: 0;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    /* Member Tags */
+    .member-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .member-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px 6px 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .member-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .member-remove:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Selectable Chips (Who paid / Who splits) */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+    }
+
+    /* Expense List */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fafafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .expense-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .expense-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .expense-meta {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .expense-remainder {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .expense-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .btn-delete-item {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #fecdd3;
+      background: #fff1f2;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Settlement */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .transfer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .transfer-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .transfer-route {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .transfer-arrow {
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .transfer-amount {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .sub-section {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+
+    .sub-section h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sub-section ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #334155;
+    }
+
+    .sub-section li + li {
+      margin-top: 4px;
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .balance-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .balance-name {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .balance-pos {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .balance-neg {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .balance-zero {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .empty-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px 8px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>🧳 出遊分帳小幫手</h1>
+      <p>最少轉帳次數結算・零頭算給誰清清楚楚・一鍵複製貼 LINE</p>
+      <div class="header-actions">
+        <button type="button" class="btn btn-header-light" id="loadExampleBtn">📍 載入宜蘭 4 人範例</button>
+        <button type="button" class="btn btn-header-danger" id="clearAllBtn">🗑️ 一鍵清空</button>
+      </div>
+    </header>
+
+    <!-- Step 1: Members -->
+    <section class="card">
+      <h2 class="card-title">
+        <span class="card-title-left"><span class="step-badge">1</span>輸入大家的名字</span>
+        <span id="memberCountLabel" style="font-size: 13px; color: var(--muted); font-weight: 600;">0 人</span>
+      </h2>
+      <div class="input-row">
+        <input type="text" id="memberInput" placeholder="輸入名字（例如：小明）" maxlength="20" />
+        <button type="button" class="btn btn-primary add-member-btn" id="addMemberBtn">新增</button>
+      </div>
+      <div id="memberList" class="member-list"></div>
+    </section>
+
+    <!-- Step 2: Add Expense -->
+    <section class="card">
+      <h2 class="card-title">
+        <span class="card-title-left"><span class="step-badge">2</span>記一筆花費</span>
+      </h2>
+
+      <div id="noMemberNotice" class="empty-hint" style="display: none;">
+        請先在上方新增至少 2 位旅伴的名字，就可以開始記帳囉！
+      </div>
+
+      <div id="expenseFormArea">
+        <div class="field-group">
+          <div class="field-label"><span>消費項目（選填）</span></div>
+          <input type="text" id="itemInput" placeholder="例如：羅東夜市小吃、民宿包棟" maxlength="40" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>誰先付錢？</span></div>
+          <div id="payerChips" class="chip-group"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>付了多少錢（新台幣元）？</span></div>
+          <input type="number" id="amountInput" inputmode="numeric" min="1" step="1" placeholder="請輸入整數金額，例如：1000" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>哪幾個人分？</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="toggleAllSplitBtn">全選 / 取消</button>
+          </div>
+          <div id="splitterChips" class="chip-group"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="addExpenseBtn">➕ 加入這筆花費</button>
+      </div>
+    </section>
+
+    <!-- Expense List -->
+    <section class="card">
+      <h2 class="card-title">
+        <span class="card-title-left">📝 已記錄的花費明細</span>
+        <span id="expenseCountLabel" style="font-size: 13px; color: var(--muted); font-weight: 600;">0 筆</span>
+      </h2>
+      <div id="expenseList" class="expense-list"></div>
+    </section>
+
+    <!-- Step 3: Settlement -->
+    <section class="card">
+      <h2 class="card-title">
+        <span class="card-title-left"><span class="step-badge">3</span>結算結果（最少轉帳次數）</span>
+      </h2>
+
+      <div id="settlementArea"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "trip_splitter_v1";
+
+    let state = {
+      members: [],
+      expenses: [],
+      selectedPayer: null,
+      selectedSplitters: []
+    };
+
+    const YILAN_EXAMPLE = {
+      members: ["小明", "小華", "小美", "阿傑"],
+      expenses: [
+        { id: 1, item: "葛瑪蘭客運來回車票", payer: "小明", amount: 1120, splitters: ["小明", "小華", "小美", "阿傑"] },
+        { id: 2, item: "羅東夜市小吃大集合", payer: "小華", amount: 1000, splitters: ["小明", "小華", "小美"] },
+        { id: 3, item: "宜蘭民宿包棟", payer: "小美", amount: 4800, splitters: ["小明", "小華", "小美", "阿傑"] },
+        { id: 4, item: "礁溪溫泉泡湯", payer: "阿傑", amount: 900, splitters: ["小明", "阿傑"] },
+        { id: 5, item: "伴手禮奶凍捲", payer: "小明", amount: 500, splitters: ["小華", "小美", "阿傑"] }
+      ]
+    };
+
+    // DOM elements
+    const memberInput = document.getElementById("memberInput");
+    const addMemberBtn = document.getElementById("addMemberBtn");
+    const memberListEl = document.getElementById("memberList");
+    const memberCountLabel = document.getElementById("memberCountLabel");
+
+    const noMemberNotice = document.getElementById("noMemberNotice");
+    const expenseFormArea = document.getElementById("expenseFormArea");
+    const itemInput = document.getElementById("itemInput");
+    const payerChipsEl = document.getElementById("payerChips");
+    const amountInput = document.getElementById("amountInput");
+    const splitterChipsEl = document.getElementById("splitterChips");
+    const toggleAllSplitBtn = document.getElementById("toggleAllSplitBtn");
+    const addExpenseBtn = document.getElementById("addExpenseBtn");
+
+    const expenseListEl = document.getElementById("expenseList");
+    const expenseCountLabel = document.getElementById("expenseCountLabel");
+    const settlementAreaEl = document.getElementById("settlementArea");
+
+    const loadExampleBtn = document.getElementById("loadExampleBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          members: state.members,
+          expenses: state.expenses
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.members) && Array.isArray(parsed.expenses)) {
+            state.members = parsed.members;
+            state.expenses = parsed.expenses;
+            syncFormSelections();
+            return;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      // First visit: load Yilan 4-person example
+      applyYilanExample(false);
+    }
+
+    function applyYilanExample(notify = true) {
+      state.members = [...YILAN_EXAMPLE.members];
+      state.expenses = YILAN_EXAMPLE.expenses.map(e => ({ ...e, splitters: [...e.splitters] }));
+      state.selectedPayer = state.members[0];
+      state.selectedSplitters = [...state.members];
+      saveState();
+      render();
+      if (notify) showToast("已載入宜蘭 4 人出遊範例！");
+    }
+
+    function clearAll() {
+      if (state.members.length === 0 && state.expenses.length === 0) {
+        showToast("目前已經是空的囉");
+        return;
+      }
+      state.members = [];
+      state.expenses = [];
+      state.selectedPayer = null;
+      state.selectedSplitters = [];
+      itemInput.value = "";
+      amountInput.value = "";
+      memberInput.value = "";
+      saveState();
+      render();
+      showToast("已一鍵清空，可以重新輸入！");
+    }
+
+    function syncFormSelections() {
+      if (!state.members.includes(state.selectedPayer)) {
+        state.selectedPayer = state.members[0] || null;
+      }
+      state.selectedSplitters = state.selectedSplitters.filter(m => state.members.includes(m));
+      if (state.selectedSplitters.length === 0 && state.members.length > 0) {
+        state.selectedSplitters = [...state.members];
+      }
+    }
+
+    /**
+     * Calculate exact integer shares for an expense.
+     * Remainder rule:
+     * Base share = Math.floor(amount / k), remainder = amount % k.
+     * If remainder > 0, distribute +1 元 each to the first `remainder` people.
+     * Order: if the payer is in splitters, payer comes first (absorbs remainder first),
+     * followed by the remaining splitters in member list order.
+     */
+    function calculateExpenseShares(expense) {
+      const k = expense.splitters.length;
+      const base = Math.floor(expense.amount / k);
+      const rem = expense.amount % k;
+
+      const ordered = [...expense.splitters].sort((a, b) => {
+        if (a === expense.payer) return -1;
+        if (b === expense.payer) return 1;
+        return state.members.indexOf(a) - state.members.indexOf(b);
+      });
+
+      const shares = {};
+      const extraReceivers = [];
+      ordered.forEach((person, idx) => {
+        const extra = idx < rem ? 1 : 0;
+        shares[person] = base + extra;
+        if (extra > 0) extraReceivers.push(person);
+      });
+
+      return { base, rem, shares, extraReceivers };
+    }
+
+    /**
+     * Compute minimum number of transfers using exact backtracking for <= 12 non-zero balances,
+     * falling back to greedy matching for larger groups.
+     */
+    function computeMinimumTransfers(netBalances) {
+      const nonZero = Object.entries(netBalances)
+        .filter(([, val]) => val !== 0)
+        .map(([name, val]) => ({ name, val }));
+
+      if (nonZero.length === 0) return [];
+
+      // Exact solver for <= 12 people with non-zero balance
+      if (nonZero.length <= 12) {
+        let bestTransfers = null;
+
+        function dfs(idx, arr, currentTransfers) {
+          if (bestTransfers !== null && currentTransfers.length >= bestTransfers.length) {
+            return;
+          }
+          while (idx < arr.length && arr[idx].val === 0) idx++;
+          if (idx === arr.length) {
+            bestTransfers = currentTransfers.map(t => ({ ...t }));
+            return;
+          }
+
+          const seenVals = new Set();
+          for (let j = idx + 1; j < arr.length; j++) {
+            if (arr[idx].val * arr[j].val < 0) {
+              if (seenVals.has(arr[j].val)) continue;
+              seenVals.add(arr[j].val);
+
+              const vIdx = arr[idx].val;
+              const vJ = arr[j].val;
+              const amt = Math.min(Math.abs(vIdx), Math.abs(vJ));
+
+              const from = vIdx < 0 ? arr[idx].name : arr[j].name;
+              const to = vIdx > 0 ? arr[idx].name : arr[j].name;
+
+              arr[j].val += vIdx;
+              arr[idx].val = 0;
+
+              currentTransfers.push({ from, to, amount: amt });
+              dfs(idx + 1, arr, currentTransfers);
+              currentTransfers.pop();
+
+              arr[idx].val = vIdx;
+              arr[j].val = vJ;
+            }
+          }
+        }
+
+        // Sort by absolute value descending for faster pruning
+        const working = nonZero
+          .map(x => ({ ...x }))
+          .sort((a, b) => Math.abs(b.val) - Math.abs(a.val));
+
+        dfs(0, working, []);
+        if (bestTransfers !== null) return bestTransfers;
+      }
+
+      // Greedy fallback
+      const debtors = nonZero.filter(x => x.val < 0).map(x => ({ name: x.name, amt: -x.val }));
+      const creditors = nonZero.filter(x => x.val > 0).map(x => ({ name: x.name, amt: x.val }));
+      debtors.sort((a, b) => b.amt - a.amt);
+      creditors.sort((a, b) => b.amt - a.amt);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: pay });
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt === 0) i++;
+        if (creditors[j].amt === 0) j++;
+      }
+      return transfers;
+    }
+
+    function computeSettlement() {
+      const paid = {};
+      const owed = {};
+      const net = {};
+      state.members.forEach(m => {
+        paid[m] = 0;
+        owed[m] = 0;
+        net[m] = 0;
+      });
+
+      let totalAmount = 0;
+      const remainderNotes = [];
+
+      state.expenses.forEach((exp, idx) => {
+        totalAmount += exp.amount;
+        paid[exp.payer] = (paid[exp.payer] || 0) + exp.amount;
+
+        const { base, rem, shares, extraReceivers } = calculateExpenseShares(exp);
+        Object.entries(shares).forEach(([person, share]) => {
+          owed[person] = (owed[person] || 0) + share;
+        });
+
+        if (rem > 0) {
+          const title = exp.item || `第 ${idx + 1} 筆花費`;
+          remainderNotes.push({
+            title,
+            amount: exp.amount,
+            count: exp.splitters.length,
+            base,
+            rem,
+            extraReceivers
+          });
+        }
+      });
+
+      state.members.forEach(m => {
+        net[m] = paid[m] - owed[m];
+      });
+
+      const transfers = computeMinimumTransfers(net);
+      return { totalAmount, paid, owed, net, transfers, remainderNotes };
+    }
+
+    function buildLineText(settlement) {
+      const lines = [];
+      lines.push("🧳【出遊分帳結算】");
+      lines.push(`參與人數：${state.members.length} 人（${state.members.join("、")}）`);
+      lines.push(`總花費：$${settlement.totalAmount.toLocaleString()}（共 ${state.expenses.length} 筆）`);
+      lines.push("");
+
+      lines.push("💸【轉帳建議（最少次數）】");
+      if (settlement.transfers.length === 0) {
+        lines.push("大家剛好打平，不用轉帳！");
+      } else {
+        settlement.transfers.forEach((t, i) => {
+          lines.push(`${i + 1}. ${t.from} ➜ 給 ${t.to} $${t.amount.toLocaleString()}`);
+        });
+      }
+      lines.push("");
+
+      lines.push("🪙【除不盡零頭說明】");
+      if (settlement.remainderNotes.length === 0) {
+        lines.push("所有項目皆可整除，無零頭產生。");
+      } else {
+        settlement.remainderNotes.forEach(n => {
+          lines.push(`• ${n.title} ($${n.amount.toLocaleString()} ÷ ${n.count}人 = $${n.base} 餘 $${n.rem}) → 由 ${n.extraReceivers.join("、")} 各多付 $1（該筆付 $${n.base + 1}）`);
+        });
+      }
+      lines.push("");
+
+      lines.push("📊【個人收支總覽】");
+      state.members.forEach(m => {
+        const diff = settlement.net[m];
+        const status = diff > 0 ? `應收 +$${diff.toLocaleString()}` : diff < 0 ? `應付 -$${Math.abs(diff).toLocaleString()}` : "已打平 $0";
+        lines.push(`• ${m}：先付 $${settlement.paid[m].toLocaleString()} / 應分 $${settlement.owed[m].toLocaleString()}（${status}）`);
+      });
+
+      return lines.join("\n");
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("✅ 已複製結果，快去 LINE 貼上吧！");
+          return;
+        } catch (e) { /* fallback below */ }
+      }
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("✅ 已複製結果，快去 LINE 貼上吧！");
+      } catch (e) {
+        showToast("❌ 複製失敗，請手動選取文字");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      // 1. Members
+      memberCountLabel.textContent = `${state.members.length} 人`;
+      if (state.members.length === 0) {
+        memberListEl.innerHTML = `<div class="empty-hint" style="width:100%;">尚未新增旅伴，請在上方輸入名字</div>`;
+      } else {
+        memberListEl.innerHTML = state.members.map(m => `
+          <span class="member-tag">
+            <span>${escapeHtml(m)}</span>
+            <button type="button" class="member-remove" data-remove-member="${escapeHtml(m)}" aria-label="移除 ${escapeHtml(m)}">×</button>
+          </span>
+        `).join("");
+      }
+
+      // 2. Expense Form
+      if (state.members.length < 2) {
+        noMemberNotice.style.display = "block";
+        expenseFormArea.style.display = "none";
+      } else {
+        noMemberNotice.style.display = "none";
+        expenseFormArea.style.display = "block";
+
+        payerChipsEl.innerHTML = state.members.map(m => `
+          <button type="button" class="chip ${state.selectedPayer === m ? "selected" : ""}" data-payer="${escapeHtml(m)}">${escapeHtml(m)}</button>
+        `).join("");
+
+        splitterChipsEl.innerHTML = state.members.map(m => `
+          <button type="button" class="chip ${state.selectedSplitters.includes(m) ? "selected" : ""}" data-splitter="${escapeHtml(m)}">${escapeHtml(m)}</button>
+        `).join("");
+      }
+
+      // 3. Expense List
+      expenseCountLabel.textContent = `${state.expenses.length} 筆`;
+      if (state.expenses.length === 0) {
+        expenseListEl.innerHTML = `<div class="empty-hint">還沒有記帳紀錄，從上方加入第一筆花費吧！</div>`;
+      } else {
+        expenseListEl.innerHTML = state.expenses.map((exp, idx) => {
+          const { base, rem, extraReceivers } = calculateExpenseShares(exp);
+          const title = exp.item ? escapeHtml(exp.item) : `第 ${idx + 1} 筆花費`;
+          const remBadge = rem > 0
+            ? `<div class="expense-remainder">零頭 $${rem}：${extraReceivers.map(escapeHtml).join("、")} 多付 $1（每人 $${base} / 多付者 $${base + 1}）</div>`
+            : "";
+          return `
+            <div class="expense-item">
+              <div class="expense-info">
+                <div class="expense-title">${title}</div>
+                <div class="expense-meta">
+                  <strong>${escapeHtml(exp.payer)}</strong> 先付・${exp.splitters.length} 人分（${exp.splitters.map(escapeHtml).join("、")}）
+                </div>
+                ${remBadge}
+              </div>
+              <div class="expense-right">
+                <div class="expense-amount">$${exp.amount.toLocaleString()}</div>
+                <button type="button" class="btn-delete-item" data-delete-expense="${exp.id}">刪除</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 4. Settlement
+      if (state.members.length === 0 || state.expenses.length === 0) {
+        settlementAreaEl.innerHTML = `<div class="empty-hint">新增旅伴與花費後，這裡會自動算出最少次數的轉帳方式！</div>`;
+        return;
+      }
+
+      const settlement = computeSettlement();
+      const transfersHtml = settlement.transfers.length === 0
+        ? `<div class="empty-hint">🎉 大家收支剛好打平，不用任何轉帳！</div>`
+        : `<div class="transfer-list">
+            ${settlement.transfers.map(t => `
+              <div class="transfer-card">
+                <div class="transfer-route">
+                  <span>${escapeHtml(t.from)}</span>
+                  <span class="transfer-arrow">➜ 給</span>
+                  <span>${escapeHtml(t.to)}</span>
+                </div>
+                <div class="transfer-amount">$${t.amount.toLocaleString()}</div>
+              </div>
+            `).join("")}
+          </div>`;
+
+      const remainderHtml = settlement.remainderNotes.length === 0
+        ? `<p style="margin:0; color: var(--muted);">所有項目皆可整除，沒有產生零頭。</p>`
+        : `<ul>
+            ${settlement.remainderNotes.map(n => `
+              <li><strong>${escapeHtml(n.title)}</strong>（$${n.amount.toLocaleString()} ÷ ${n.count} 人 = $${n.base} 餘 $${n.rem}）：由 <strong>${n.extraReceivers.map(escapeHtml).join("、")}</strong> 各多付 $1（該筆算 $${n.base + 1}）</li>
+            `).join("")}
+          </ul>`;
+
+      const balanceHtml = state.members.map(m => {
+        const diff = settlement.net[m];
+        const cls = diff > 0 ? "balance-pos" : diff < 0 ? "balance-neg" : "balance-zero";
+        const label = diff > 0 ? `應收 +$${diff.toLocaleString()}` : diff < 0 ? `應付 -$${Math.abs(diff).toLocaleString()}` : "已打平 $0";
+        return `
+          <div class="balance-pill">
+            <div class="balance-name">${escapeHtml(m)}</div>
+            <div class="${cls}">${label}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">先付 $${settlement.paid[m].toLocaleString()} / 應分 $${settlement.owed[m].toLocaleString()}</div>
+          </div>
+        `;
+      }).join("");
+
+      settlementAreaEl.innerHTML = `
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div class="stat-label">出遊總花費</div>
+            <div class="stat-value">$${settlement.totalAmount.toLocaleString()}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">最少轉帳次數</div>
+            <div class="stat-value">${settlement.transfers.length} 次</div>
+          </div>
+        </div>
+
+        ${transfersHtml}
+
+        <div class="sub-section">
+          <h3>🪙 除不盡零頭算給誰？（規則：優先算給參與分攤的付款人，其餘依名單順序各 +1 元）</h3>
+          ${remainderHtml}
+        </div>
+
+        <div class="sub-section">
+          <h3>📊 個人收支明細</h3>
+          <div class="balance-grid">${balanceHtml}</div>
+        </div>
+
+        <button type="button" class="btn btn-line" id="copyLineBtn">📋 一鍵複製結果貼到 LINE</button>
+      `;
+
+      document.getElementById("copyLineBtn").addEventListener("click", () => {
+        copyToClipboard(buildLineText(settlement));
+      });
+    }
+
+    // Event Listeners
+    function addMember() {
+      const name = memberInput.value.trim();
+      if (!name) {
+        showToast("請輸入名字");
+        memberInput.focus();
+        return;
+      }
+      if (state.members.includes(name)) {
+        showToast("這個名字已經有了喔！");
+        memberInput.focus();
+        return;
+      }
+      state.members.push(name);
+      if (!state.selectedPayer) state.selectedPayer = name;
+      state.selectedSplitters.push(name);
+      memberInput.value = "";
+      saveState();
+      render();
+    }
+
+    addMemberBtn.addEventListener("click", addMember);
+    memberInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addMember();
+      }
+    });
+
+    memberListEl.addEventListener("click", e => {
+      const btn = e.target.closest("[data-remove-member]");
+      if (!btn) return;
+      const name = btn.getAttribute("data-remove-member");
+      const used = state.expenses.some(exp => exp.payer === name || exp.splitters.includes(name));
+      if (used) {
+        showToast(`「${name}」還有花費紀錄，請先刪除相關花費`);
+        return;
+      }
+      state.members = state.members.filter(m => m !== name);
+      syncFormSelections();
+      saveState();
+      render();
+    });
+
+    payerChipsEl.addEventListener("click", e => {
+      const chip = e.target.closest("[data-payer]");
+      if (!chip) return;
+      state.selectedPayer = chip.getAttribute("data-payer");
+      render();
+    });
+
+    splitterChipsEl.addEventListener("click", e => {
+      const chip = e.target.closest("[data-splitter]");
+      if (!chip) return;
+      const name = chip.getAttribute("data-splitter");
+      if (state.selectedSplitters.includes(name)) {
+        state.selectedSplitters = state.selectedSplitters.filter(m => m !== name);
+      } else {
+        state.selectedSplitters.push(name);
+      }
+      render();
+    });
+
+    toggleAllSplitBtn.addEventListener("click", () => {
+      if (state.selectedSplitters.length === state.members.length) {
+        state.selectedSplitters = [];
+      } else {
+        state.selectedSplitters = [...state.members];
+      }
+      render();
+    });
+
+    addExpenseBtn.addEventListener("click", () => {
+      const item = itemInput.value.trim();
+      const amount = parseInt(amountInput.value, 10);
+
+      if (!state.selectedPayer) {
+        showToast("請選擇誰先付錢");
+        return;
+      }
+      if (!Number.isInteger(amount) || amount <= 0) {
+        showToast("請輸入大於 0 的整數金額");
+        amountInput.focus();
+        return;
+      }
+      if (state.selectedSplitters.length === 0) {
+        showToast("請至少選一位分攤的人");
+        return;
+      }
+
+      state.expenses.push({
+        id: Date.now() + Math.random(),
+        item: item || "出遊花費",
+        payer: state.selectedPayer,
+        amount,
+        splitters: [...state.selectedSplitters]
+      });
+
+      itemInput.value = "";
+      amountInput.value = "";
+      saveState();
+      render();
+      showToast("已加入這筆花費！");
+    });
+
+    expenseListEl.addEventListener("click", e => {
+      const btn = e.target.closest("[data-delete-expense]");
+      if (!btn) return;
+      const id = Number(btn.getAttribute("data-delete-expense"));
+      state.expenses = state.expenses.filter(exp => exp.id !== id);
+      saveState();
+      render();
+      showToast("已刪除該筆花費");
+    });
+
+    loadExampleBtn.addEventListener("click", () => applyYilanExample(true));
+    clearAllBtn.addEventListener("click", clearAll);
+
+    // Init
+    loadInitialState();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<title>魔術方塊教學：一層一層學會還原</title>
+<?!= include('style'); ?>
+</head>
+<body>
+<header class="top">
+  <h1>魔術方塊教學</h1>
+  <p>完全沒玩過也沒關係：打亂它，再跟著一步一步把它轉回來。</p>
+</header>
+
+<main class="layout">
+  <section class="stage-wrap" aria-label="3D 魔術方塊">
+    <div id="scene" class="scene">
+      <div id="cube" class="cube"></div>
+      <div id="doneBanner" class="done-banner" hidden>還原完成！</div>
+    </div>
+    <p class="tip">用滑鼠（或手指）拖曳方塊就能轉著看。鍵盤 R、L、U、D、F、B 也能轉面，按住 Shift 是逆時針。</p>
+    <div class="view-row">
+      <div class="seg" role="group" aria-label="視角">
+        <button type="button" data-view="front">正面視角</button>
+        <button type="button" data-view="back">看背面</button>
+        <button type="button" data-view="bottom">看底面</button>
+      </div>
+      <label class="check"><input type="checkbox" id="autoView" checked> 教學時自動轉到最佳視角</label>
+    </div>
+    <h2 class="sec-title">自己轉轉看</h2>
+    <div id="turns" class="turns"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="mode-row">
+      <span class="muted">解法模式：</span>
+      <div class="seg" role="group" aria-label="解法模式" id="modeSeg">
+        <button type="button" data-mode="lbl" class="active">初學者（7 階段）</button>
+        <button type="button" data-mode="cfop">CFOP 速解（4 階段）</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnScramble" class="btn">打亂</button>
+      <button type="button" id="btnTeach" class="btn primary">一步一步教我還原</button>
+      <button type="button" id="btnReset" class="btn ghost">重置</button>
+    </div>
+    <p id="status" class="status" aria-live="polite">先按「打亂」把方塊弄亂，再按「一步一步教我還原」。</p>
+
+    <section id="tutorial" class="tutorial" hidden>
+      <ol id="stageList" class="stage-list"></ol>
+
+      <div class="sub">
+        <div id="stageNow" class="stage-now"></div>
+        <p id="stageGoal" class="muted goal"></p>
+        <h2 id="subTitle"></h2>
+        <p id="subText"></p>
+        <p id="holdHint" class="hold"></p>
+        <div class="formula-row"><span class="muted">這一小段的公式：</span><span id="formula" class="formula"></span></div>
+      </div>
+
+      <div class="move" id="moveCard">
+        <div class="face-icon" id="faceIcon"></div>
+        <div class="move-text">
+          <div id="moveCount" class="count"></div>
+          <div id="moveMain" class="main"></div>
+          <div id="moveDir" class="dir"></div>
+          <div id="moveHint" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="tut-controls">
+        <button type="button" id="btnPrev" class="btn">◀ 上一步</button>
+        <button type="button" id="btnNext" class="btn primary">下一步 ▶</button>
+      </div>
+      <div class="tut-controls small">
+        <button type="button" id="btnReplay" class="btn ghost">重播剛剛那一步</button>
+        <button type="button" id="btnPlay" class="btn ghost">自動播放</button>
+        <button type="button" id="btnSkip" class="btn ghost">跳到下一階段</button>
+      </div>
+      <label class="speed">動作速度
+        <input type="range" id="speed" min="120" max="3000" step="60" value="1400">
+        <span id="speedVal"></span>
+      </label>
+      <div class="speed-presets" role="group" aria-label="速度預設">
+        <button type="button" data-ms="180">極速 0.2s</button>
+        <button type="button" data-ms="480">速解 0.5s</button>
+        <button type="button" data-ms="1400">慢動作 1.4s</button>
+      </div>
+      <button type="button" id="btnExit" class="link">結束教學</button>
+    </section>
+
+    <details class="intro" id="intro" open>
+      <summary>第一次玩？先看這裡</summary>
+      <ul>
+        <li><b>中心不會動：</b>每一面正中間那格永遠不會移動，所以中心的顏色就代表這一面最後要變成什麼顏色。</li>
+        <li><b>三種小方塊：</b>中心塊（1 種顏色）、邊塊（2 種顏色）、角塊（3 種顏色）。我們是一塊一塊把它們放回家。</li>
+        <li><b>拿法：</b>黃色中心朝上、白色中心朝下。教學會告訴你哪一色中心朝向你，整個過程都不用翻轉整顆方塊。</li>
+        <li><b>順時針：</b>正對著要轉的那一面看，照時鐘指針的方向轉。</li>
+        <li><b>公式代號：</b>R 右、L 左、U 上、D 下、F 前、B 後。後面加 ' 代表逆時針，加 2 代表轉兩次（180°）。</li>
+        <li><b>七個階段：</b>白色十字 → 白色角塊 → 第二層 → 黃色十字 → 對齊黃色邊 → 黃色角歸位 → 翻轉黃色角。</li>
+      </ul>
+    </details>
+
+    <section class="net-wrap">
+      <h2 class="sec-title">展開圖（六面一次看清楚）</h2>
+      <div id="net" class="net"></div>
+    </section>
+  </aside>
+</main>
+
+<?!= include('cube'); ?>
+<?!= include('solver'); ?>
+<?!= include('cfop'); ?>
+<?!= include('app'); ?>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8f0a1a">
+<title>過年全家抽牌樂</title>
+<style>
+  :root{
+    --red:#b3101f; --red-d:#7a0713; --red-dd:#4f040c;
+    --gold:#f7c948; --gold-l:#ffe8a3; --gold-d:#c99a1e;
+    --cream:#fff7e6; --ink:#3a1606;
+    --c-charade:#d7263d; --c-blessing:#e8891c; --c-memory:#b5307a; --c-task:#1f8a5b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:clamp(18px, 1.1vw + 14px, 24px)}
+  body{
+    margin:0; min-height:100vh; color:var(--cream);
+    font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC",sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,215,0,.12) 0 2px, transparent 3px) 0 0/46px 46px,
+      radial-gradient(ellipse at top, #c8172a 0%, var(--red-d) 55%, var(--red-dd) 100%) fixed;
+    line-height:1.5;
+  }
+  .serif{font-family:"DFKai-SB","BiauKai","標楷體","Kaiti TC","STKaiti",serif}
+  button{font:inherit;cursor:pointer;touch-action:manipulation;border:none}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+  [hidden]{display:none!important}
+
+  /* 頂部 */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .icon-btn{background:rgba(0,0,0,.25);color:var(--gold-l);border:2px solid var(--gold-d);border-radius:999px;padding:.35em .9em;font-size:.9rem;font-weight:700}
+  .icon-btn:active{transform:scale(.96)}
+
+  /* 標題 */
+  .title{text-align:center;margin:10px 0 4px}
+  .title h1{margin:0;font-size:clamp(2.1rem,7vw,3.2rem);color:var(--gold);letter-spacing:.08em;
+    text-shadow:0 3px 0 var(--red-dd),0 0 22px rgba(255,200,60,.55)}
+  .title p{margin:.2em 0 0;color:var(--gold-l);font-size:1.1rem}
+  .lantern{display:inline-block;animation:swing 2.6s ease-in-out infinite;transform-origin:top center}
+  @keyframes swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+
+  /* 卡片面板 */
+  .panel{background:linear-gradient(180deg,rgba(255,247,230,.98),#fbe9c4);color:var(--ink);
+    border:4px solid var(--gold);border-radius:22px;padding:18px;margin:16px 0;
+    box-shadow:0 8px 0 var(--red-dd),0 14px 30px rgba(0,0,0,.35)}
+  .panel h2{margin:0 0 10px;font-size:1.35rem;color:var(--red)}
+
+  .row{display:flex;gap:10px}
+  input[type=text]{flex:1;min-width:0;font:inherit;font-size:1.2rem;padding:.55em .7em;border-radius:14px;
+    border:3px solid var(--gold-d);background:#fff;color:var(--ink)}
+  input[type=text]:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(179,16,31,.2)}
+  .btn{background:linear-gradient(180deg,#ffd862,var(--gold-d));color:var(--red-dd);font-weight:900;
+    border-radius:16px;padding:.6em 1.1em;font-size:1.15rem;box-shadow:0 5px 0 #8a6510;letter-spacing:.05em}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8a6510}
+  .btn:disabled{filter:grayscale(.8);opacity:.55;cursor:not-allowed}
+  .btn.red{background:linear-gradient(180deg,#e8323f,var(--red));color:var(--gold-l);box-shadow:0 5px 0 var(--red-dd)}
+  .btn.ghost{background:transparent;color:var(--red);border:3px solid var(--red);box-shadow:none}
+  .btn.big{font-size:1.45rem;padding:.75em 1.4em;width:100%}
+  .hint{font-size:.95rem;color:#7a4a1a;margin:.5em 0 0}
+  .err{color:var(--red);font-weight:700;min-height:1.4em;margin:.4em 0 0;font-size:1rem}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--red);color:var(--gold-l);
+    border-radius:999px;padding:.3em .4em .3em .9em;font-size:1.2rem;font-weight:700;animation:pop .3s}
+  .chip button{background:rgba(0,0,0,.25);color:#fff;width:1.6em;height:1.6em;border-radius:50%;font-size:.95rem;line-height:1}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .seg{display:flex;flex-wrap:wrap;gap:10px}
+  .seg button{flex:1;min-width:4.5em;padding:.55em .4em;border-radius:14px;font-size:1.15rem;font-weight:800;
+    background:#fff;color:var(--red);border:3px solid var(--gold-d)}
+  .seg button.on{background:var(--red);color:var(--gold-l);border-color:var(--red)}
+
+  .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .type{border-radius:14px;padding:.55em .7em;color:#fff;font-weight:800;font-size:1.05rem}
+  .type small{display:block;font-weight:500;font-size:.85rem;opacity:.95}
+
+  /* 計分條 */
+  .scores{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+  .sc{flex:0 0 auto;background:rgba(0,0,0,.28);border:2px solid rgba(247,201,72,.5);border-radius:14px;
+    padding:.25em .75em;text-align:center;min-width:4.6em;transition:.3s}
+  .sc b{display:block;font-size:1rem;color:var(--gold-l);white-space:nowrap}
+  .sc span{font-size:1.35rem;font-weight:900;color:var(--gold)}
+  .sc.now{background:var(--gold);border-color:#fff;transform:translateY(-2px)}
+  .sc.now b,.sc.now span{color:var(--red-dd)}
+  .sc.bump{animation:bump .6s}
+  @keyframes bump{30%{transform:scale(1.25)}}
+
+  .roundinfo{font-size:1.15rem;font-weight:800;color:var(--gold-l)}
+
+  /* 抽人 */
+  .stage{text-align:center}
+  .namebox{margin:18px auto;max-width:520px;background:radial-gradient(circle,#d41c2e,var(--red-d));
+    border:6px double var(--gold);border-radius:28px;padding:28px 10px;min-height:8.5rem;display:flex;
+    flex-direction:column;justify-content:center;box-shadow:0 0 40px rgba(255,200,60,.35)}
+  .namebox .label{color:var(--gold-l);font-size:1.1rem}
+  .namebox .name{font-size:clamp(2.6rem,11vw,4.2rem);font-weight:900;color:var(--gold);
+    text-shadow:0 3px 0 var(--red-dd);line-height:1.2;word-break:break-all}
+  .namebox.done .name{animation:glow 1s ease-in-out infinite alternate}
+  @keyframes glow{to{text-shadow:0 3px 0 var(--red-dd),0 0 26px #ffe48a}}
+  .say{font-size:1.5rem;font-weight:900;color:var(--gold);margin:8px 0 14px}
+
+  /* 選牌 */
+  .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3vw,20px);max-width:600px;margin:0 auto}
+  .mini{aspect-ratio:3/4;border-radius:16px;border:4px solid var(--gold);position:relative;overflow:hidden;
+    background:repeating-linear-gradient(45deg,rgba(255,215,0,.13) 0 10px,transparent 10px 20px),
+               radial-gradient(circle,#d81f31,var(--red-d));
+    box-shadow:0 6px 0 var(--red-dd),0 10px 20px rgba(0,0,0,.4);transition:transform .35s,opacity .35s}
+  .mini::after{content:"福";position:absolute;inset:0;display:grid;place-items:center;
+    font-family:"DFKai-SB","BiauKai","標楷體",serif;font-size:clamp(2.6rem,12vw,4.5rem);color:var(--gold);
+    transform:rotate(180deg);text-shadow:0 2px 0 var(--red-dd)}
+  .mini:nth-child(1){animation:float 2.2s ease-in-out infinite}
+  .mini:nth-child(2){animation:float 2.2s ease-in-out .3s infinite}
+  .mini:nth-child(3){animation:float 2.2s ease-in-out .6s infinite}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .mini.chosen{animation:none;transform:scale(1.12);box-shadow:0 0 0 6px #fff,0 0 40px #ffe48a}
+  .mini.away{animation:none;opacity:.15;transform:scale(.85)}
+
+  /* 大卡翻牌 */
+  .card{perspective:1400px;max-width:560px;margin:10px auto 0}
+  .inner{display:grid;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+  .card.flipped .inner{transform:rotateY(180deg)}
+  .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;
+    border:6px solid var(--gold);min-height:20rem}
+  .face.back{background:repeating-linear-gradient(45deg,rgba(255,215,0,.13) 0 12px,transparent 12px 24px),
+    radial-gradient(circle,#d81f31,var(--red-d));display:grid;place-items:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .face.back span{font-size:7rem;color:var(--gold);transform:rotate(180deg);text-shadow:0 3px 0 var(--red-dd)}
+  .face.front{transform:rotateY(180deg);background:var(--cream);color:var(--ink);display:flex;flex-direction:column;
+    overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .cardhead{color:#fff;padding:.6em 1em;font-size:1.5rem;font-weight:900;letter-spacing:.1em;display:flex;
+    align-items:center;justify-content:center;gap:.4em}
+  .cardbody{padding:16px 20px 22px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .rule{font-size:1rem;color:#7a4a1a;background:#fbe9c4;border-radius:12px;padding:.45em .7em}
+  .q{font-size:clamp(1.5rem,5.6vw,2.1rem);font-weight:900;line-height:1.45}
+  .q.word{font-size:clamp(2.6rem,12vw,3.8rem);color:var(--c-charade);letter-spacing:.1em}
+  .secretwrap{position:relative}
+  .secret.hide{filter:blur(18px);user-select:none}
+  .reveal{margin-top:6px}
+
+  /* 計時 */
+  .timerrow{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 6px;flex-wrap:wrap}
+  .ring{position:relative;width:8.5rem;height:8.5rem}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:9}
+  .ring .bg{stroke:rgba(0,0,0,.3)}
+  .ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+  .ring .num{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;font-weight:900;color:var(--gold)}
+  .ring.warn .fg{stroke:#ff5252}
+  .ring.warn .num{color:#fff;animation:beat 1s infinite}
+  @keyframes beat{50%{transform:scale(1.18)}}
+  .timesup{font-size:1.6rem;font-weight:900;color:#fff;background:#ff3b3b;border-radius:14px;padding:.2em .8em;animation:beat .8s 3}
+  .tbtns{display:flex;flex-direction:column;gap:10px}
+
+  .helpers{margin-top:6px}
+  .helpers .chips button{background:#fff;color:var(--red);border:3px solid var(--gold-d);border-radius:999px;
+    padding:.3em .9em;font-size:1.15rem;font-weight:800}
+  .helpers .chips button.on{background:var(--c-task);color:#fff;border-color:var(--c-task)}
+  .scorebtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .scorebtns .btn{padding:.7em .3em;font-size:1.15rem;line-height:1.3}
+  .scorebtns .btn small{display:block;font-size:.85rem;font-weight:700}
+  .btn.green{background:linear-gradient(180deg,#36b37e,var(--c-task));color:#fff;box-shadow:0 5px 0 #0f5134}
+  .btn.gray{background:linear-gradient(180deg,#d8c7a8,#a8946f);color:#3a2a10;box-shadow:0 5px 0 #6b5a3a}
+
+  .toast{position:fixed;left:50%;top:18%;transform:translate(-50%,0) scale(.6);opacity:0;z-index:50;pointer-events:none;
+    background:var(--gold);color:var(--red-dd);font-size:2rem;font-weight:900;padding:.5em 1.1em;border-radius:20px;
+    border:4px solid #fff;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:.35s cubic-bezier(.3,1.6,.5,1);text-align:center;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+  /* 結算 */
+  .king{text-align:center;margin:10px 0}
+  .crown{font-size:5rem;animation:bounce 1.2s ease-in-out infinite}
+  @keyframes bounce{50%{transform:translateY(-12px) rotate(-6deg)}}
+  .king .kname{font-size:clamp(2.6rem,12vw,4.4rem);font-weight:900;color:var(--gold);text-shadow:0 4px 0 var(--red-dd),0 0 30px #ffd34d;line-height:1.2}
+  .king .ktitle{font-size:1.8rem;color:var(--gold-l);letter-spacing:.3em;font-weight:900}
+  .rank{list-style:none;margin:0;padding:0}
+  .rank li{display:flex;align-items:center;gap:12px;padding:.55em .4em;border-bottom:2px dashed #e5c98a;font-size:1.25rem}
+  .rank li:last-child{border-bottom:none}
+  .rank .no{width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:var(--red);color:var(--gold-l);font-weight:900;flex:0 0 auto}
+  .rank .nm{flex:1;font-weight:900}
+  .rank .nm small{display:block;font-size:.9rem;color:#9a5a1a;font-weight:700}
+  .rank .pt{font-weight:900;color:var(--red);font-size:1.4rem}
+  .stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+  footer{text-align:center;color:rgba(255,232,163,.7);font-size:.85rem;margin-top:20px}
+
+  @media (max-width:420px){
+    .scorebtns .btn{font-size:1rem}
+    .face.back span{font-size:5.5rem}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <div class="topbar">
+    <button class="icon-btn" id="muteBtn" aria-label="音效開關">🔊 音效開</button>
+    <button class="icon-btn" id="quitBtn" hidden>🏁 結束遊戲</button>
+  </div>
+
+  <!-- ========== 設定畫面 ========== -->
+  <section id="setup">
+    <div class="title">
+      <div style="font-size:2.4rem"><span class="lantern">🏮</span> 🧧 <span class="lantern">🏮</span></div>
+      <h1 class="serif">全家抽牌樂</h1>
+      <p>過年團圓 · 阿公阿嬤到小朋友都能玩</p>
+    </div>
+
+    <div class="panel">
+      <h2>① 輸入玩家名字</h2>
+      <div class="row">
+        <input type="text" id="nameInput" maxlength="8" placeholder="例如：阿公、小美" enterkeyhint="done" autocomplete="off">
+        <button class="btn red" id="addBtn">加入</button>
+      </div>
+      <p class="err" id="nameErr"></p>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="countHint">至少要 2 位玩家喔！</p>
+    </div>
+
+    <div class="panel">
+      <h2>② 每人輪幾次？</h2>
+      <div class="seg" id="roundSeg">
+        <button data-n="1">1 次</button>
+        <button data-n="2" class="on">2 次</button>
+        <button data-n="3">3 次</button>
+        <button data-n="4">4 次</button>
+      </div>
+      <p class="hint" id="totalHint"></p>
+    </div>
+
+    <div class="panel">
+      <h2>③ 遊戲怎麼玩？</h2>
+      <div class="types">
+        <div class="type" style="background:var(--c-charade)">🎭 比手畫腳<small>不能說話，用動作讓大家猜</small></div>
+        <div class="type" style="background:var(--c-blessing)">🧧 吉祥話接龍<small>說出好聽的新年祝福</small></div>
+        <div class="type" style="background:var(--c-memory)">📷 回憶問答<small>分享全家的美好回憶</small></div>
+        <div class="type" style="background:var(--c-task)">⭐ 全家小任務<small>動一動、笑一笑</small></div>
+      </div>
+      <p class="hint">每輪隨機抽出一位家人，選一張牌翻開，有 <b>30 秒</b>挑戰時間。<br>
+        完成 <b>+3 分</b>、盡力了 <b>+1 分</b>，有幫忙或猜中的家人各 <b>+1 分</b>。<br>
+        最後分數最高的就是今年的 <b>👑 福氣王</b>！</p>
+    </div>
+
+    <button class="btn red big" id="startBtn" disabled>🎉 開始玩！</button>
+  </section>
+
+  <!-- ========== 遊戲畫面 ========== -->
+  <section id="game" hidden>
+    <div class="roundinfo" id="roundInfo"></div>
+    <div class="scores" id="scores"></div>
+
+    <!-- 抽人 -->
+    <div class="stage" id="phaseDraw">
+      <div class="namebox" id="nameBox">
+        <div class="label" id="drawLabel">這一輪輪到誰呢？</div>
+        <div class="name serif" id="drawName">？</div>
+      </div>
+      <button class="btn big" id="drawBtn">🎲 抽出幸運兒</button>
+    </div>
+
+    <!-- 選牌 -->
+    <div class="stage" id="phasePick" hidden>
+      <div class="say" id="pickSay"></div>
+      <div class="pick" id="pickRow">
+        <button class="mini" data-i="0" aria-label="第一張牌"></button>
+        <button class="mini" data-i="1" aria-label="第二張牌"></button>
+        <button class="mini" data-i="2" aria-label="第三張牌"></button>
+      </div>
+      <p style="color:var(--gold-l);margin-top:18px">👆 點一張牌翻開它！</p>
+    </div>
+
+    <!-- 翻牌 + 挑戰 -->
+    <div class="stage" id="phaseCard" hidden>
+      <div class="say" id="cardSay"></div>
+      <div class="card" id="bigCard">
+        <div class="inner">
+          <div class="face back"><span class="serif">福</span></div>
+          <div class="face front">
+            <div class="cardhead" id="cardHead"></div>
+            <div class="cardbody">
+              <div class="rule" id="cardRule"></div>
+              <div class="secretwrap">
+                <div class="q" id="cardQ"></div>
+              </div>
+              <div id="revealWrap" hidden>
+                <button class="btn ghost reveal" id="revealBtn">👀 表演者按這裡看題目</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timerrow">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="ringFg" cx="50" cy="50" r="44"/></svg>
+          <div class="num" id="timeNum">30</div>
+        </div>
+        <div class="tbtns">
+          <button class="btn red" id="timerBtn">▶ 開始 30 秒</button>
+          <button class="btn gray" id="swapBtn">🔄 換一張牌</button>
+        </div>
+      </div>
+      <div id="timesUp" hidden><span class="timesup">⏰ 時間到！</span></div>
+
+      <div class="panel helpers">
+        <h2 id="helperTitle">有誰幫忙或猜中嗎？（每人 +1）</h2>
+        <div class="chips" id="helperChips"></div>
+        <div class="scorebtns">
+          <button class="btn green" data-pts="3">🎉 完成<small>+3 分</small></button>
+          <button class="btn" data-pts="1">👍 盡力了<small>+1 分</small></button>
+          <button class="btn gray" data-pts="0">⏭ 下次加油<small>不扣分</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 結算畫面 ========== -->
+  <section id="end" hidden>
+    <div class="king">
+      <div class="crown">👑</div>
+      <div class="ktitle serif">今年的福氣王</div>
+      <div class="kname serif" id="kingName"></div>
+      <div style="color:var(--gold-l);font-size:1.2rem;margin-top:6px" id="kingScore"></div>
+    </div>
+    <div class="panel">
+      <h2>🏮 全家福氣榜</h2>
+      <ul class="rank" id="rankList"></ul>
+    </div>
+    <div class="stack">
+      <button class="btn red big" id="againBtn">🔁 同一批人再玩一次</button>
+      <button class="btn big" id="resetBtn">✏️ 重新輸入玩家</button>
+    </div>
+  </section>
+
+  <footer>新年快樂 · 闔家平安 · 萬事如意</footer>
+</div>
+
+<script>
+(() => {
+  /* ================== 題庫 ================== */
+  const DECKS = {
+    charade: {
+      name: '比手畫腳', icon: '🎭', color: 'var(--c-charade)',
+      rule: '不能說話、不能出聲，只能用動作讓大家猜！猜中的家人可以 +1 分。',
+      word: true,
+      items: ['包水餃','放鞭炮','舞龍舞獅','發紅包','貼春聯','大掃除','圍爐吃火鍋','拜年說恭喜',
+              '看煙火','剝橘子','嗑瓜子','財神爺','年獸來了','塞車回老家','全家拍合照','搓湯圓',
+              '釣魚','打太極拳','騎腳踏車','放天燈']
+    },
+    blessing: {
+      name: '吉祥話接龍', icon: '🧧', color: 'var(--c-blessing)',
+      rule: '說得出來就算過關！同音字、自己創的吉祥話也可以，家人可以幫忙提示。',
+      items: [
+        '說出一句有「福」字的吉祥話。<br>（例如：福星高照）',
+        '說出一句有「春」字的吉祥話。<br>（例如：春風得意）',
+        '明年是羊年！說出一句有「羊」或「洋」的吉祥話。<br>（例如：三羊開泰、喜氣洋洋）',
+        '「恭喜發財」的最後一個字是「財」，請用「財」開頭接一句吉祥話！',
+        '「萬事如意」的最後一個字是「意」，請用「意」開頭接一句吉祥話！',
+        '「歲歲平安」的最後一個字是「安」，請用「安」開頭接一句吉祥話！',
+        '「年年有餘」的最後一個字是「餘」，請用「餘」或同音的「魚」開頭接一句！',
+        '數字吉祥話：你先說「一帆風順」，接著由左手邊的家人輪流接「二、三、四⋯」，看全家能接到幾！',
+        '對你右手邊的家人，說一句專屬給他的新年祝福。',
+        '說出一句祝福長輩的吉祥話。<br>（例如：福如東海、壽比南山）',
+        '說出一句祝福小朋友的吉祥話。<br>（例如：快高長大、學業進步）',
+        '用台語說一句吉祥話。<br>（例如：好彩頭、食百二、年年春）',
+        '連續說出三句不一樣的四字吉祥話！',
+        '唱一句有「恭喜」兩個字的新年歌。',
+        '你說一句四字吉祥話開頭，全家順時針每人接一句，不能重複！',
+        '用「新年」兩個字，編一句押韻的順口溜。'
+      ]
+    },
+    memory: {
+      name: '回憶問答', icon: '📷', color: 'var(--c-memory)',
+      rule: '慢慢說、開心說！其他家人可以補充，一起想起美好的回憶。',
+      items: [
+        '說出一件你小時候過年最難忘的事。',
+        '說說你今年最開心的一件事。',
+        '請全家一起猜：最年長的家人最愛吃哪一道年菜？請本人公布答案！',
+        '小時候收到紅包，你最想買什麼？',
+        '說出一次全家出去玩，你最喜歡的回憶。',
+        '說出一位家人讓你很感謝的一件事。',
+        '家裡以前養過寵物或種過花草嗎？說說它們的故事。',
+        '說出一首你小時候最愛的歌，並唱兩句給大家聽。',
+        '以前過年最期待的零食或遊戲是什麼？',
+        '當小記者：訪問一位長輩「以前過年都怎麼準備？」',
+        '你最喜歡的一道家常菜是什麼？是誰煮的？',
+        '你小時候有綽號嗎？是怎麼來的？',
+        '說出家裡發生過最好笑的一件事。',
+        '你第一次學會騎腳踏車（或游泳）是誰教的？',
+        '說出你覺得全家最會講笑話的人，並模仿他說一句話。',
+        '如果可以對明年的自己說一句話，你想說什麼？'
+      ]
+    },
+    task: {
+      name: '全家小任務', icon: '⭐', color: 'var(--c-task)',
+      rule: '量力而為、注意安全！長輩和小朋友可以請家人幫忙。',
+      items: [
+        '和在場每一位家人擊掌，並說「新年快樂」！',
+        '在 30 秒內找到 3 樣紅色的東西拿給大家看！',
+        '幫一位長輩捶捶肩膀 10 下，邊捶邊說吉祥話。',
+        '當攝影師：指揮全家擺出一個「團圓」合照姿勢！',
+        '明年是羊年！學小羊「咩～」叫三聲，全家一起跟著叫。',
+        '說繞口令兩次不吃螺絲：<br>「吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮」',
+        '單腳站立 5 秒，同時大喊「恭喜發財」！（可扶椅子）',
+        '帶全家做 10 秒的新年健康操（拍手、伸懶腰都可以）。',
+        '模仿一種動物的叫聲和動作，讓大家猜是什麼！',
+        '和左手邊的家人一起合唱一句新年歌。',
+        '用最誇張的笑臉說「新年快樂」，全家拍手就過關！',
+        '閉上眼睛，摸一位家人的手，猜出他是誰！',
+        '帶大家玩「我說你做」：說出 3 個動作讓全家一起做。',
+        '用三個字形容今年的自己，再用三個字許下明年的願望。',
+        '用台語或客語說「新年快樂」，並教全家一起說。',
+        '給每位家人一句大大的讚美！'
+      ]
+    }
+  };
+  const TYPES = Object.keys(DECKS);
+
+  /* ================== 工具 ================== */
+  const $ = id => document.getElementById(id);
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ================== 音效（瀏覽器內建，不需檔案） ================== */
+  let actx = null, muted = false;
+  function tone(freq, dur = .12, type = 'sine', vol = .15, delay = 0) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime + delay;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + .02);
+    } catch (e) {}
+  }
+  const sfx = {
+    tick: () => tone(880, .05, 'square', .06),
+    pick: () => { tone(523, .12, 'triangle'); tone(784, .2, 'triangle', .15, .1); },
+    flip: () => { tone(400, .08, 'sine', .1); tone(700, .12, 'sine', .1, .08); },
+    win:  () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .25, 'triangle', .16, i * .12)),
+    warn: () => tone(1000, .08, 'square', .08),
+    buzz: () => { tone(220, .6, 'sawtooth', .12); tone(180, .6, 'sawtooth', .1, .05); },
+    fanfare: () => [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .3, 'triangle', .18, i * .16))
+  };
+  $('muteBtn').onclick = () => {
+    muted = !muted;
+    $('muteBtn').textContent = muted ? '🔇 音效關' : '🔊 音效開';
+  };
+
+  /* ================== 狀態 ================== */
+  let players = [];          // {name, score, turns}
+  let roundsPer = 2;
+  let round = 0, total = 0;
+  let current = null;        // 本輪玩家 index
+  let card = null;           // {type, text}
+  let swapUsed = false;
+  let helpers = new Set();
+  let decks = {};
+  let busy = false;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('cny-card-players') || '[]');
+    if (Array.isArray(saved)) players = saved.slice(0, 20).map(n => ({ name: String(n).slice(0, 8), score: 0, turns: 0 }));
+  } catch (e) {}
+
+  function resetDecks() {
+    decks = {};
+    TYPES.forEach(t => decks[t] = { order: shuffle(DECKS[t].items.map((_, i) => i)), pos: 0 });
+  }
+  function draw(type) {
+    const d = decks[type];
+    if (d.pos >= d.order.length) { d.order = shuffle(d.order); d.pos = 0; }
+    return { type, text: DECKS[type].items[d.order[d.pos++]] };
+  }
+
+  /* ================== 設定畫面 ================== */
+  function renderChips() {
+    $('chips').innerHTML = players.map((p, i) =>
+      `<span class="chip">${esc(p.name)}<button data-del="${i}" aria-label="移除 ${esc(p.name)}">✕</button></span>`).join('');
+    const n = players.length;
+    $('countHint').textContent = n < 2 ? `目前 ${n} 位，至少要 2 位玩家喔！` : `目前 ${n} 位玩家，準備好了！`;
+    $('startBtn').disabled = n < 2;
+    $('totalHint').textContent = n >= 2 ? `共 ${n * roundsPer} 輪，大約 ${Math.ceil(n * roundsPer * 1.3)} 分鐘` : '';
+    try { localStorage.setItem('cny-card-players', JSON.stringify(players.map(p => p.name))); } catch (e) {}
+  }
+  function addPlayer() {
+    const v = $('nameInput').value.trim();
+    $('nameErr').textContent = '';
+    if (!v) { $('nameErr').textContent = '請先輸入名字'; return; }
+    if (players.some(p => p.name === v)) { $('nameErr').textContent = `「${v}」已經加入囉，換個稱呼吧！`; return; }
+    if (players.length >= 20) { $('nameErr').textContent = '最多 20 位玩家'; return; }
+    players.push({ name: v, score: 0, turns: 0 });
+    $('nameInput').value = '';
+    $('nameInput').focus();
+    tone(660, .1, 'triangle');
+    renderChips();
+  }
+  $('addBtn').onclick = addPlayer;
+  $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addPlayer(); } });
+  $('chips').onclick = e => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    players.splice(+b.dataset.del, 1);
+    renderChips();
+  };
+  $('roundSeg').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    roundsPer = +b.dataset.n;
+    [...$('roundSeg').children].forEach(x => x.classList.toggle('on', x === b));
+    renderChips();
+  };
+
+  function show(id) {
+    ['setup', 'game', 'end'].forEach(s => $(s).hidden = s !== id);
+    $('quitBtn').hidden = id !== 'game';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showPhase(id) {
+    ['phaseDraw', 'phasePick', 'phaseCard'].forEach(s => $(s).hidden = s !== id);
+  }
+
+  function startGame() {
+    if (players.length < 2) return;
+    players.forEach(p => { p.score = 0; p.turns = 0; });
+    round = 0; total = players.length * roundsPer;
+    resetDecks();
+    sfx.pick();
+    show('game');
+    nextRound();
+  }
+  $('startBtn').onclick = startGame;
+
+  /* ================== 計分條 ================== */
+  function renderScores(bumpIdx = []) {
+    $('scores').innerHTML = players.map((p, i) =>
+      `<div class="sc ${i === current ? 'now' : ''} ${bumpIdx.includes(i) ? 'bump' : ''}"><b>${esc(p.name)}</b><span>${p.score}</span></div>`).join('');
+    const now = $('scores').querySelector('.now');
+    if (now) now.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ================== 每一輪 ================== */
+  function nextRound() {
+    stopTimer();
+    if (round >= total) { endGame(); return; }
+    round++;
+    current = null; card = null; swapUsed = false; helpers = new Set();
+    $('roundInfo').textContent = `🏮 第 ${round} / ${total} 輪`;
+    $('drawName').textContent = '？';
+    $('drawLabel').textContent = '這一輪輪到誰呢？';
+    $('nameBox').classList.remove('done');
+    $('drawBtn').hidden = false;
+    $('drawBtn').disabled = false;
+    renderScores();
+    showPhase('phaseDraw');
+  }
+
+  // 抽人：從「輪到次數最少」的人裡隨機抽，保證每人次數一樣
+  $('drawBtn').onclick = async () => {
+    if (busy) return;
+    busy = true;
+    $('drawBtn').disabled = true;
+    const minTurns = Math.min(...players.map(p => p.turns));
+    const pool = players.map((p, i) => i).filter(i => players[i].turns === minTurns);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    // 轉盤動畫：越轉越慢
+    const steps = 22 + Math.floor(Math.random() * 6);
+    let idx = Math.floor(Math.random() * players.length);
+    for (let s = 0; s < steps; s++) {
+      idx = (idx + 1) % players.length;
+      if (s === steps - 1) idx = chosen;
+      $('drawName').textContent = players[idx].name;
+      sfx.tick();
+      await sleep(50 + Math.pow(s / steps, 3) * 320);
+    }
+    current = chosen;
+    players[chosen].turns++;
+    $('nameBox').classList.add('done');
+    $('drawLabel').textContent = '🎊 幸運兒就是 🎊';
+    sfx.win();
+    renderScores();
+    await sleep(1300);
+    $('drawBtn').hidden = true;
+    $('pickSay').textContent = `${players[current].name}，請選一張牌！`;
+    document.querySelectorAll('.mini').forEach(m => m.classList.remove('chosen', 'away'));
+    showPhase('phasePick');
+    busy = false;
+  };
+
+  // 選牌
+  $('pickRow').onclick = async e => {
+    const m = e.target.closest('.mini');
+    if (!m || busy) return;
+    busy = true;
+    document.querySelectorAll('.mini').forEach(x => x.classList.add(x === m ? 'chosen' : 'away'));
+    sfx.pick();
+    card = draw(TYPES[Math.floor(Math.random() * TYPES.length)]);
+    await sleep(600);
+    openCard();
+    busy = false;
+  };
+
+  function fillCard() {
+    const d = DECKS[card.type];
+    $('cardHead').style.background = d.color;
+    $('cardHead').innerHTML = `<span>${d.icon}</span><span class="serif">${d.name}</span>`;
+    $('cardRule').textContent = d.rule;
+    const q = $('cardQ');
+    q.className = 'q' + (d.word ? ' word secret hide' : '');
+    q.innerHTML = d.word ? esc(card.text) : card.text;
+    $('revealWrap').hidden = !d.word;
+    $('revealBtn').textContent = '👀 表演者按這裡看題目';
+    $('helperTitle').textContent = d.word ? '誰猜中了？（每人 +1）' : '有誰幫忙或表現很棒？（每人 +1）';
+  }
+
+  async function openCard() {
+    showPhase('phaseCard');
+    $('cardSay').textContent = `🎯 ${players[current].name} 的挑戰`;
+    const bc = $('bigCard');
+    bc.classList.remove('flipped');
+    fillCard();
+    resetTimerUI();
+    $('swapBtn').hidden = false;
+    $('swapBtn').disabled = false;
+    renderHelpers();
+    setScoreBtns(true);
+    await sleep(250);
+    bc.classList.add('flipped');
+    sfx.flip();
+    bc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('revealBtn').onclick = () => {
+    const q = $('cardQ');
+    const hidden = q.classList.toggle('hide');
+    $('revealBtn').textContent = hidden ? '👀 表演者按這裡看題目' : '🙈 看好了，按這裡蓋起來';
+  };
+
+  // 換一張牌（每輪一次，計時開始前）
+  $('swapBtn').onclick = async () => {
+    if (swapUsed || busy) return;
+    busy = true;
+    swapUsed = true;
+    $('swapBtn').disabled = true;
+    const bc = $('bigCard');
+    bc.classList.remove('flipped');
+    sfx.flip();
+    await sleep(650);
+    const others = TYPES.filter(t => t !== card.type);
+    card = draw(others[Math.floor(Math.random() * others.length)]);
+    fillCard();
+    bc.classList.add('flipped');
+    sfx.flip();
+    busy = false;
+  };
+
+  function renderHelpers() {
+    $('helperChips').innerHTML = players.map((p, i) => i === current ? '' :
+      `<button data-h="${i}" class="${helpers.has(i) ? 'on' : ''}">${helpers.has(i) ? '✔ ' : ''}${esc(p.name)}</button>`).join('');
+  }
+  $('helperChips').onclick = e => {
+    const b = e.target.closest('[data-h]');
+    if (!b) return;
+    const i = +b.dataset.h;
+    helpers.has(i) ? helpers.delete(i) : helpers.add(i);
+    tone(helpers.has(i) ? 760 : 440, .08, 'triangle');
+    renderHelpers();
+  };
+
+  /* ================== 30 秒倒數 ================== */
+  const FULL = 2 * Math.PI * 44;
+  $('ringFg').style.strokeDasharray = FULL;
+  let left = 30, tid = null, running = false;
+
+  function resetTimerUI() {
+    stopTimer();
+    left = 30;
+    drawTimer();
+    $('timerBtn').textContent = '▶ 開始 30 秒';
+    $('timesUp').hidden = true;
+  }
+  function drawTimer() {
+    $('timeNum').textContent = left;
+    $('ringFg').style.strokeDashoffset = FULL * (1 - left / 30);
+    $('ring').classList.toggle('warn', left <= 5 && left > 0 && running);
+  }
+  function stopTimer() { clearInterval(tid); tid = null; running = false; }
+  $('timerBtn').onclick = () => {
+    if (running) {           // 暫停
+      stopTimer(); drawTimer();
+      $('timerBtn').textContent = '▶ 繼續';
+      return;
+    }
+    if (left <= 0) { resetTimerUI(); }
+    running = true;
+    $('swapBtn').hidden = true;     // 開始後就不能換牌
+    $('timerBtn').textContent = '⏸ 暫停';
+    $('timesUp').hidden = true;
+    tone(880, .15, 'triangle');
+    drawTimer();
+    tid = setInterval(() => {
+      left--;
+      drawTimer();
+      if (left <= 5 && left > 0) sfx.warn();
+      if (left <= 0) {
+        stopTimer(); drawTimer();
+        sfx.buzz();
+        $('timesUp').hidden = false;
+        $('timerBtn').textContent = '🔁 再計時一次';
+      }
+    }, 1000);
+  };
+
+  /* ================== 計分 ================== */
+  function setScoreBtns(on) { document.querySelectorAll('.scorebtns .btn').forEach(b => b.disabled = !on); }
+
+  let toastT;
+  function toast(html, ms = 1600) {
+    const t = $('toast');
+    t.innerHTML = html;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  document.querySelector('.scorebtns').onclick = async e => {
+    const b = e.target.closest('[data-pts]');
+    if (!b || busy || current === null) return;
+    busy = true;
+    setScoreBtns(false);
+    stopTimer();
+    const pts = +b.dataset.pts;
+    players[current].score += pts;
+    const bumped = [current];
+    helpers.forEach(i => { players[i].score += 1; bumped.push(i); });
+    renderScores(bumped);
+    let msg;
+    if (pts === 3) { msg = `🎉 ${esc(players[current].name)} +3 分！`; sfx.win(); burst(70); }
+    else if (pts === 1) { msg = `👍 ${esc(players[current].name)} +1 分！`; sfx.pick(); }
+    else { msg = `💪 下次加油！`; tone(500, .2, 'triangle'); }
+    if (helpers.size) msg += `<div style="font-size:1.1rem">幫忙的家人各 +1</div>`;
+    toast(msg);
+    await sleep(1700);
+    busy = false;
+    nextRound();
+  };
+
+  /* ================== 結束 ================== */
+  $('quitBtn').onclick = () => {
+    if (confirm('要提早結束，直接看福氣王嗎？')) endGame();
+  };
+
+  const TITLES = ['歡笑王','人氣王','創意王','熱情王','暖心王','活力王','開心果','好運王','可愛王','勇氣王',
+                  '幽默王','團圓王','元氣王','點子王','笑容王','吉祥王','甜蜜王','和氣王','智慧王','平安王'];
+
+  function endGame() {
+    stopTimer();
+    busy = false;
+    current = null;
+    const sorted = players.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score);
+    const top = sorted[0].score;
+    const kings = sorted.filter(p => p.score === top);
+    $('kingName').textContent = kings.map(k => k.name).join('、');
+    $('kingScore').textContent = `${top} 分${kings.length > 1 ? ' · 並列福氣王！' : ''}　恭喜發財、福氣滿滿！`;
+    let t = 0, rank = 0, prev = null;
+    $('rankList').innerHTML = sorted.map((p, k) => {
+      if (p.score !== prev) { rank = k + 1; prev = p.score; }
+      const title = p.score === top ? '👑 福氣王' : '🏅 ' + TITLES[t++ % TITLES.length];
+      return `<li><span class="no">${rank}</span><span class="nm">${esc(p.name)}<small>${title}</small></span><span class="pt">${p.score} 分</span></li>`;
+    }).join('');
+    show('end');
+    sfx.fanfare();
+    burst(260, 7000);
+  }
+  $('againBtn').onclick = startGame;
+  $('resetBtn').onclick = () => { show('setup'); renderChips(); };
+
+  /* ================== 彩帶 ================== */
+  const cv = $('confetti'), cx = cv.getContext('2d');
+  let parts = [], raf = null, until = 0;
+  function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+  addEventListener('resize', resize); resize();
+  const COLORS = ['#f7c948', '#ffe8a3', '#e8323f', '#ff8a3d', '#ffffff', '#c99a1e'];
+  function burst(n = 120, dur = 3000) {
+    const W = cv.width, H = cv.height, s = devicePixelRatio;
+    for (let i = 0; i < n; i++) {
+      parts.push({
+        x: Math.random() * W, y: -Math.random() * H * .5,
+        vx: (Math.random() - .5) * 3 * s, vy: (2 + Math.random() * 4) * s,
+        w: (6 + Math.random() * 8) * s, h: (4 + Math.random() * 6) * s,
+        r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        g: Math.random() < .15 // 金幣
+      });
+    }
+    until = Math.max(until, performance.now() + dur);
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function loop(now) {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    const spawn = now < until;
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vx += Math.sin(p.y / 40) * .05;
+      if (p.y > cv.height && spawn) { p.y = -20; p.x = Math.random() * cv.width; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      if (p.g) { cx.beginPath(); cx.arc(0, 0, p.w * .7, 0, 7); cx.fill(); }
+      else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
+    });
+    parts = parts.filter(p => p.y <= cv.height + 30);
+    if (parts.length) raf = requestAnimationFrame(loop);
+    else { raf = null; cx.clearRect(0, 0, cv.width, cv.height); }
+  }
+
+  renderChips();
+})();
+</script>
+</body>
+</html>

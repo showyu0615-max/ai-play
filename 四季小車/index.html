@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>四季小車 — 迷你台灣紙雕環島</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 開始標題畫面（背景即時渲染 3D 小島） -->
+  <div id="start-overlay" class="overlay">
+    <div class="paper-card start-card">
+      <div class="stamp-badge">紙雕微縮．環島小旅行</div>
+      <h1 class="game-title">四季小車</h1>
+      <p class="game-subtitle">開著一台小車，漫遊春夏秋冬的迷你台灣小島</p>
+      <div class="season-pills">
+        <span class="pill spring">春．櫻花天燈</span>
+        <span class="pill summer">夏．海邊燈塔</span>
+        <span class="pill autumn">秋．芒草茶園</span>
+        <span class="pill winter">冬．雪山湯屋</span>
+      </div>
+      <button id="start-btn" class="primary-btn" type="button">出發環島</button>
+      <div class="controls-hint">
+        <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 開車</span>
+        <span><kbd>Space</kbd> 煞車</span>
+        <span><kbd>E</kbd> 鳴笛／放天燈</span>
+        <span><kbd>R</kbd> 回到起點</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲中 HUD -->
+  <div id="hud" class="hidden">
+    <!-- 左上角：當前季節與探索進度 -->
+    <div class="hud-top-left">
+      <div id="season-badge" class="paper-chip season-badge">
+        <span id="season-dot" class="season-dot"></span>
+        <div class="season-badge-text">
+          <div id="season-label" class="season-label">春之谷</div>
+          <div id="season-sub" class="season-sub">櫻花與天燈</div>
+        </div>
+      </div>
+      <div class="paper-chip progress-chip" title="已造訪的季節區域">
+        <span class="visit-dot" data-season="spring">春</span>
+        <span class="visit-dot" data-season="summer">夏</span>
+        <span class="visit-dot" data-season="autumn">秋</span>
+        <span class="visit-dot" data-season="winter">冬</span>
+      </div>
+    </div>
+
+    <!-- 右上角：迷你台灣小島地圖與工具列 -->
+    <div class="hud-top-right">
+      <div class="map-wrap paper-chip">
+        <canvas id="minimap" width="128" height="168"></canvas>
+      </div>
+      <div class="quick-actions">
+        <button id="audio-btn" class="icon-btn" type="button" title="開關音效 (M)" aria-label="開關音效">🔊</button>
+        <button id="horn-btn" class="icon-btn" type="button" title="鳴笛／放天燈 (E)" aria-label="鳴笛">🏮</button>
+        <button id="reset-btn" class="icon-btn" type="button" title="回到起點 (R)" aria-label="回到起點">↺</button>
+      </div>
+    </div>
+
+    <!-- 中央上方：切換季節提示橫幅 -->
+    <div id="season-banner" class="season-banner" aria-live="polite">
+      <div class="banner-inner paper-card">
+        <div id="banner-tag" class="banner-tag">SPRING</div>
+        <div id="banner-title" class="banner-title">春｜櫻花與天燈</div>
+        <div id="banner-desc" class="banner-desc">暖風吹起粉紅紙瓣，天燈緩緩升空</div>
+      </div>
+    </div>
+
+    <!-- 完成四季巡禮小提示 -->
+    <div id="complete-toast" class="complete-toast paper-card hidden">
+      <span>🎉 四季巡禮達成！繼續自由兜風吧</span>
+    </div>
+
+    <!-- 底部中央（桌面版小速度表 & 提示） -->
+    <div class="hud-bottom-center">
+      <div class="paper-chip speed-chip">
+        <span id="speed-value">0</span>
+        <span class="speed-unit">km/h</span>
+      </div>
+    </div>
+
+    <!-- 手機觸控按鈕 -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-group touch-left">
+        <button id="btn-left" class="touch-btn" type="button" aria-label="左轉">◀</button>
+        <button id="btn-right" class="touch-btn" type="button" aria-label="右轉">▶</button>
+      </div>
+      <div class="touch-group touch-right">
+        <button id="btn-action" class="touch-btn action-btn" type="button" aria-label="放天燈與鳴笛">🏮</button>
+        <button id="btn-down" class="touch-btn" type="button" aria-label="倒車">▼</button>
+        <button id="btn-up" class="touch-btn drive-btn" type="button" aria-label="前進">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 載入錯誤提示（萬一少了 three.min.js） -->
+  <div id="error-box" class="error-box hidden">
+    <h2>無法啟動 3D 畫面</h2>
+    <p id="error-msg"></p>
+  </div>
+
+  <script src="js/three.min.js"></script>
+  <script src="js/island.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
